@@ -1,0 +1,78 @@
+$ docker compose up -d --scale gallery-service=3 --scale processing-service=3
+ Container svitlyna-rabbitmq-1 Running 
+ Container svitlyna-minio-1 Running 
+ Container svitlyna-web-1 Running 
+ Container svitlyna-postgres-1 Running 
+ Container svitlyna-consul-1 Running 
+ Container svitlyna-gallery-service-1 Running 
+ Container svitlyna-sharing-service-1 Running 
+ Container svitlyna-gallery-service-3 Creating 
+ Container svitlyna-processing-service-1 Running 
+ Container svitlyna-storage-service-1 Running 
+ Container svitlyna-traefik-1 Running 
+ Container svitlyna-gallery-service-2 Creating 
+ Container svitlyna-processing-service-3 Creating 
+ Container svitlyna-processing-service-2 Creating 
+ Container svitlyna-gallery-service-3 Created 
+ Container svitlyna-gallery-service-2 Created 
+ Container svitlyna-processing-service-3 Created 
+ Container svitlyna-processing-service-2 Created 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-minio-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-minio-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-processing-service-2 Starting 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-gallery-service-2 Starting 
+ Container svitlyna-processing-service-2 Started 
+ Container svitlyna-processing-service-3 Starting 
+ Container svitlyna-gallery-service-2 Started 
+ Container svitlyna-gallery-service-3 Starting 
+ Container svitlyna-processing-service-3 Started 
+ Container svitlyna-gallery-service-3 Started 
+$ python scripts/relay_scale_demo.py 30
+gallery-service instances: svitlyna-gallery-service-1, svitlyna-gallery-service-2, svitlyna-gallery-service-3
+$ docker compose stop rabbitmq
+Container svitlyna-rabbitmq-1 Stopping 
+ Container svitlyna-rabbitmq-1 Stopped
+uploaded 30 images with the broker down
+ unpublished 
+-------------
+          30
+(1 row)
+$ docker compose start rabbitmq
+Container svitlyna-rabbitmq-1 Starting 
+ Container svitlyna-rabbitmq-1 Started
+statuses: {'READY': 30, 'REJECTED': 0}
+ published_by | rows |    first     |     last     
+--------------+------+--------------+--------------
+ 19bfcd0ebd1b |   10 | 21:04:19.28  | 21:04:19.28
+ 6f2b507fab85 |   20 | 21:04:19.162 | 21:04:19.266
+(2 rows)
+messages routed into processing.image-events since the broker start: 30
+ inbox_rows | distinct_events 
+------------+-----------------
+         30 |              30
+(1 row)
+'duplicate ... skipped' lines in processing-service logs: 0

@@ -1,0 +1,18 @@
+[project]
+name = "gallery-service"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "python-multipart>=0.0.20",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "svitlyna-common",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+svitlyna-common = { path = "../libs/svitlyna-common" }

@@ -1,0 +1,44 @@
+# app/__init__.py changed (docstring added), dependencies unchanged
+$ docker compose build --progress=plain gallery-service
+#1 [internal] load local bake definitions
+#1 DONE 0.0s
+#2 [internal] load build definition from Dockerfile
+#2 DONE 0.0s
+#3 DONE 0.7s
+#4 CACHED
+#5 [context common] load .dockerignore
+#5 DONE 0.0s
+#6 [internal] load metadata for docker.io/library/python:3.12-slim
+#7 [internal] load metadata for ghcr.io/astral-sh/uv:0.9.5
+#7 DONE 0.5s
+#6 [internal] load metadata for docker.io/library/python:3.12-slim
+#6 DONE 0.6s
+#8 [internal] load .dockerignore
+#8 DONE 0.0s
+#9 [internal] load build context
+#9 DONE 0.0s
+#10 DONE 0.0s
+#11 [builder 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#11 DONE 0.0s
+#12 [context common] load from client
+#12 DONE 0.0s
+#13 [builder 3/6] WORKDIR /app
+#13 CACHED
+#14 [builder 4/6] COPY --from=common . /libs/svitlyna-common
+#14 CACHED
+#15 [builder 2/6] COPY --from=ghcr.io/astral-sh/uv:0.9.5 /uv /bin/uv
+#15 CACHED
+#16 [builder 5/6] COPY pyproject.toml uv.lock ./
+#16 CACHED
+#17 [stage-1 2/5] RUN useradd --system --uid 10001 --no-create-home app
+#17 CACHED
+#18 [stage-1 3/5] WORKDIR /app
+#18 CACHED
+#19 [builder 6/6] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --frozen --no-dev --no-editable
+#19 CACHED
+#20 [stage-1 4/5] COPY --from=builder /app/.venv /app/.venv
+#20 CACHED
+#21 [stage-1 5/5] COPY app ./app
+#21 DONE 0.0s
+#22 DONE 0.2s
+#23 DONE 0.0s

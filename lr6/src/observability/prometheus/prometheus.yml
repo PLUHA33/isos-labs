@@ -1,0 +1,50 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  # the coordinator: Traefik metrics on a separate entrypoint inside the compose network
+  - job_name: traefik
+    static_configs:
+      - targets: ["traefik:8082"]
+        labels: {service: traefik}
+
+  # the shards: every instance of the four services, found in the Consul catalog.
+  # Instances that crashed stay in the catalog as critical (DeregisterCriticalServiceAfter
+  # 10m) and give up == 0; a gracefully stopped instance deregisters and disappears.
+  - job_name: services
+    consul_sd_configs:
+      - server: consul:8500
+        services: [gallery-service, storage-service, processing-service, sharing-service]
+        refresh_interval: 5s
+    relabel_configs:
+      - source_labels: [__meta_consul_service]
+        target_label: service
+      - source_labels: [__meta_consul_service_metadata_hostname]
+        target_label: instance
+
+  # broker: queue depth per queue (rabbitmq_prometheus plugin, per-object metrics)
+  - job_name: rabbitmq
+    metrics_path: /metrics/per-object
+    static_configs:
+      - targets: ["rabbitmq:15692"]
+        labels: {service: rabbitmq}
+
+  - job_name: observability
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels: {service: prometheus}
+      - targets: ["alertmanager:9093"]
+        labels: {service: alertmanager}
+      - targets: ["loki:3100"]
+        labels: {service: loki}
+      - targets: ["tempo:3200"]
+        labels: {service: tempo}

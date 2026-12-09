@@ -1,0 +1,43 @@
+$ uv run --with playwright python scripts/cors_browser.py
+##### 1. pages served by page.route (as if from the public site): Local Network Access
+Chromium 159.0.8154.6
+=== page http://cad.kpi.ua
+  fetch GET with Authorization (preflighted): TypeError: Failed to fetch
+  fetch GET without a token (simple request): TypeError: Failed to fetch
+  console.error: Access to fetch at 'http://localhost:8080/api/gallery/albums' from origin 'http://cad.kpi.ua' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`.
+  console.error: Failed to load resource: net::ERR_FAILED
+  console.error: Access to fetch at 'http://localhost:8080/api/gallery/albums' from origin 'http://cad.kpi.ua' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`.
+  console.error: Failed to load resource: net::ERR_FAILED
+  other requests aborted by the route: none
+=== page http://other.example
+  fetch GET with Authorization (preflighted): TypeError: Failed to fetch
+  fetch GET without a token (simple request): TypeError: Failed to fetch
+  console.error: Access to fetch at 'http://localhost:8080/api/gallery/albums' from origin 'http://other.example' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`.
+  console.error: Failed to load resource: net::ERR_FAILED
+  console.error: Access to fetch at 'http://localhost:8080/api/gallery/albums' from origin 'http://other.example' has been blocked by CORS policy: The request client is not a secure context and the resource is in more-private address space `loopback`.
+  console.error: Failed to load resource: net::ERR_FAILED
+  other requests aborted by the route: none
+
+##### 2. pages served on 127.0.0.1:8099, --host-resolver-rules="MAP cad.kpi.ua 127.0.0.1:8099, MAP other.example 127.0.0.1:8099, MAP * ~NOTFOUND, EXCLUDE localhost"
+  page server: cad.kpi.ua "GET / HTTP/1.1" 200 -
+=== page http://cad.kpi.ua
+  fetch GET with Authorization (preflighted): 200, readable body 700 chars, X-Instance gallery-service@fe6d899979c7
+  fetch GET without a token (simple request): 401, readable body 34 chars, X-Instance gallery-service@fe6d899979c7
+  response 200 GET http://localhost:8080/api/gallery/albums ACAO=http://cad.kpi.ua
+  response 401 GET http://localhost:8080/api/gallery/albums ACAO=http://cad.kpi.ua
+  console.error: Failed to load resource: the server responded with a status of 401 (Unauthorized)
+  page server: other.example "GET / HTTP/1.1" 200 -
+=== page http://other.example
+  fetch GET with Authorization (preflighted): TypeError: Failed to fetch
+  fetch GET without a token (simple request): TypeError: Failed to fetch
+  console.error: Access to fetch at 'http://localhost:8080/api/gallery/albums' from origin 'http://other.example' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+  console.error: Failed to load resource: net::ERR_FAILED
+  console.error: Access to fetch at 'http://localhost:8080/api/gallery/albums' from origin 'http://other.example' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+  console.error: Failed to load resource: net::ERR_FAILED
+
+##### Traefik access log of stage 2: what reached the gateway
+  172.18.0.1 - - [07/Dec/2026:20:37:53 +0000] "OPTIONS /api/gallery/albums HTTP/1.1" 200 2 "-" "-" 162 "gallery@consulcatalog" "http://172.18.0.11:8000" 0ms
+  172.18.0.1 - - [07/Dec/2026:20:37:53 +0000] "GET /api/gallery/albums HTTP/1.1" 200 717 "-" "-" 163 "gallery@consulcatalog" "http://172.18.0.11:8000" 2ms
+  172.18.0.1 - - [07/Dec/2026:20:37:53 +0000] "GET /api/gallery/albums HTTP/1.1" 401 34 "-" "-" 164 "gallery@consulcatalog" "http://172.18.0.11:8000" 0ms
+  172.18.0.1 - - [07/Dec/2026:20:37:54 +0000] "OPTIONS /api/gallery/albums HTTP/1.1" 400 22 "-" "-" 165 "gallery@consulcatalog" "http://172.18.0.11:8000" 0ms
+  172.18.0.1 - - [07/Dec/2026:20:37:54 +0000] "GET /api/gallery/albums HTTP/1.1" 401 34 "-" "-" 166 "gallery@consulcatalog" "http://172.18.0.11:8000" 0ms

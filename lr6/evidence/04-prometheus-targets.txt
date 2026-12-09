@@ -1,0 +1,115 @@
+$ curl -s http://localhost:9090/api/v1/targets | python -c "import sys, json; [print(t['labels']['job'], t['labels'].get('service'), t['labels'].get('instance'), t['scrapeUrl'], t['health'], t['lastScrapeDuration']) for t in json.load(sys.stdin)['data']['activeTargets']]"
+observability tempo tempo:3200 http://tempo:3200/metrics up 0.0019856
+observability prometheus localhost:9090 http://localhost:9090/metrics up 0.002552429
+observability alertmanager alertmanager:9093 http://alertmanager:9093/metrics up 0.002147209
+observability loki loki:3100 http://loki:3100/metrics up 0.005643685
+rabbitmq rabbitmq rabbitmq:15692 http://rabbitmq:15692/metrics/per-object up 0.026954161
+services sharing-service a3a78347f9f9 http://172.18.0.16:8000/metrics up 0.001918797
+services processing-service 89dbb91fb9ed http://172.18.0.17:8000/metrics up 0.00138707
+services storage-service 1e60b4ba0cbb http://172.18.0.18:8000/metrics up 0.001846193
+services gallery-service d62174055410 http://172.18.0.19:8000/metrics up 0.002848844
+traefik traefik traefik:8082 http://traefik:8082/metrics up 0.002192711
+$ curl -s http://localhost:8500/v1/health/service/gallery-service | python -c "import sys, json; [print(e['Service']['ID'], e['Service']['Address'], e['Service']['Port'], [c['Status'] for c in e['Checks']]) for e in json.load(sys.stdin)]"
+gallery-service-d62174055410 172.18.0.19 8000 ['passing', 'passing']
+$ curl -s http://localhost:9090/api/v1/rules | python -c "import sys, json; [print(g['name'], r['type'], r['name'], r.get('duration', ''), r['health']) for g in json.load(sys.stdin)['data']['groups'] for r in g['rules']]"
+errors alerting GatewayErrorRate 60 ok
+latency alerting GatewayHighLatency 60 ok
+latency alerting ServiceHighLatency 60 ok
+node-down alerting InstanceDown 30 ok
+node-down alerting ServiceDown 30 ok
+node-down alerting InfrastructureDown 30 ok
+replication-lag alerting OutboxLag 30 ok
+replication-lag alerting DeadLettersWaiting 60 ok
+cluster recording service:svitlyna_instances:expected_min  ok
+cluster recording service:svitlyna_instances:registered  ok
+cluster recording service:svitlyna_instances:up  ok
+cluster recording queue:rabbitmq_messages:sum  ok
+coordinator recording gateway:traefik_requests:rate1m  ok
+coordinator recording gateway:traefik_errors:ratio_rate1m  ok
+coordinator recording gateway:traefik_client_errors:ratio_rate1m  ok
+coordinator recording gateway:traefik_latency_seconds:p50  ok
+coordinator recording gateway:traefik_latency_seconds:p95  ok
+coordinator recording gateway:traefik_latency_seconds:p99  ok
+coordinator recording gateway_backend:traefik_requests:rate1m  ok
+coordinator recording gateway_backend:traefik_latency_seconds:p99  ok
+replication-lag recording service:svitlyna_outbox_lag_seconds:max  ok
+replication-lag recording service:svitlyna_outbox_pending_events:max  ok
+replication-lag recording service:svitlyna_saga_oldest_open_seconds:max  ok
+shards recording service:svitlyna_http_requests:rate1m  ok
+shards recording service_instance:svitlyna_http_requests:rate1m  ok
+shards recording service:svitlyna_http_errors:ratio_rate1m  ok
+shards recording service_instance:svitlyna_http_errors:ratio_rate1m  ok
+shards recording service:svitlyna_http_client_errors:ratio_rate1m  ok
+shards recording service:svitlyna_http_latency_seconds:p50  ok
+shards recording service:svitlyna_http_latency_seconds:p95  ok
+shards recording service:svitlyna_http_latency_seconds:p99  ok
+shards recording service_instance:svitlyna_http_latency_seconds:p50  ok
+shards recording service_instance:svitlyna_http_latency_seconds:p95  ok
+shards recording service_instance:svitlyna_http_latency_seconds:p99  ok
+$ docker compose exec -T gallery-service python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/metrics').read().decode())" | grep -E '^# (HELP|TYPE) svitlyna|^svitlyna_http_request_duration_seconds_bucket.*route=\"/albums\"|^svitlyna_(outbox|sagas|saga_oldest|quota)|^process_(cpu|resident)' | head -60
+process_resident_memory_bytes 1.11726592e+08
+process_cpu_seconds_total 1.71
+# HELP svitlyna_messages_total Deliveries handled by this consumer instance
+# TYPE svitlyna_messages_total counter
+# HELP svitlyna_message_redeliveries_total Deliveries that were a repeated attempt
+# TYPE svitlyna_message_redeliveries_total counter
+# HELP svitlyna_message_handling_seconds Time spent in the message handler
+# TYPE svitlyna_message_handling_seconds histogram
+# HELP svitlyna_outbox_published_total Outbox rows published by this instance
+# TYPE svitlyna_outbox_published_total counter
+svitlyna_outbox_published_total 4.0
+# HELP svitlyna_outbox_pending_events Unpublished outbox rows
+# TYPE svitlyna_outbox_pending_events gauge
+svitlyna_outbox_pending_events 0.0
+# HELP svitlyna_outbox_lag_seconds Age of the oldest unpublished outbox row (0 if none)
+# TYPE svitlyna_outbox_lag_seconds gauge
+svitlyna_outbox_lag_seconds 0.0
+# HELP svitlyna_uploads_total Upload requests by outcome
+# TYPE svitlyna_uploads_total counter
+# HELP svitlyna_uploaded_bytes_total Bytes of accepted uploads
+# TYPE svitlyna_uploaded_bytes_total counter
+# HELP svitlyna_sagas_finished_total Upload sagas by final state
+# TYPE svitlyna_sagas_finished_total counter
+svitlyna_sagas_finished_total{state="COMPLETED"} 1.0
+svitlyna_sagas_finished_total{state="COMPENSATED"} 1.0
+# HELP svitlyna_saga_duration_seconds From upload to the final state of the saga
+# TYPE svitlyna_saga_duration_seconds histogram
+# HELP svitlyna_sagas_open Sagas in STARTED or COMPENSATING
+# TYPE svitlyna_sagas_open gauge
+svitlyna_sagas_open 0.0
+# HELP svitlyna_saga_oldest_open_seconds Age of the oldest saga in STARTED or COMPENSATING (0 if none)
+# TYPE svitlyna_saga_oldest_open_seconds gauge
+svitlyna_saga_oldest_open_seconds 0.0
+# HELP svitlyna_dead_letters_total Dead-lettered events received by gallery
+# TYPE svitlyna_dead_letters_total counter
+# HELP svitlyna_quota_used_bytes Quota used by all users together
+# TYPE svitlyna_quota_used_bytes gauge
+svitlyna_quota_used_bytes 0.0
+# HELP svitlyna_http_request_duration_seconds Duration of HTTP requests handled by the service
+# TYPE svitlyna_http_request_duration_seconds histogram
+svitlyna_http_request_duration_seconds_bucket{le="0.005",method="POST",route="/albums",status_class="2xx"} 0.0
+svitlyna_http_request_duration_seconds_bucket{le="0.01",method="POST",route="/albums",status_class="2xx"} 0.0
+svitlyna_http_request_duration_seconds_bucket{le="0.025",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="0.05",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="0.075",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="0.1",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="0.15",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="0.25",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="0.4",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="0.6",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="1.0",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="1.5",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="2.5",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="5.0",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="10.0",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="+Inf",method="POST",route="/albums",status_class="2xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="0.005",method="GET",route="/albums",status_class="4xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="0.01",method="GET",route="/albums",status_class="4xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="0.025",method="GET",route="/albums",status_class="4xx"} 1.0
+svitlyna_http_request_duration_seconds_bucket{le="0.05",method="GET",route="/albums",status_class="4xx"} 1.0
+$ curl -s -o /dev/null -w 'GET http://localhost:8080/api/gallery/metrics through the gateway -> %{http_code}\n' http://localhost:8080/api/gallery/metrics
+GET http://localhost:8080/api/gallery/metrics through the gateway -> 404
+$ docker compose exec -T docker-events docker version --format 'docker API through the proxy: {{.Server.Version}}'
+docker API through the proxy: 29.5.2
+$ docker compose exec -T docker-events docker ps 2>&1 | grep -o '403 Forbidden' | head -1
+403 Forbidden

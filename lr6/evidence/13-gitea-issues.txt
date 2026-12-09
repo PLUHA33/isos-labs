@@ -1,0 +1,563 @@
+$ python scripts/incident_report.py issues
+==============================================================================
+#1 [closed] ObsSmoked17922: gallery-service
+labels: alertmanager, resolved, warning
+created 2026-12-08T21:41:43Z, closed 2026-12-08T21:42:13Z, comments 2
+------------------------------------------------------------------------------
+Алерт **ObsSmoked17922** перейшов у стан firing. test alert of obs_smoke.py.
+
+| Поле | Значення |
+|---|---|
+| Сервіс | gallery-service |
+| Інстанс | - |
+| Severity | warning |
+| Значення метрики | 1 |
+| Початок | 2026-12-08T21:41:33.398496Z |
+
+Дашборд: http://localhost:3000/d/svitlyna/svitlyna?from=1796765193398&to=now
+Запит у Prometheus: http://localhost:9090/alerts
+Мітки алерту: `alertname=ObsSmoked17922` `analysis=off` `service=gallery-service` `severity=warning`
+
+### Факти (зібрано автоматично, 17)
+
+- **E1** [alert; алерт] alert ObsSmoked17922 (firing), labels alertname=ObsSmoked17922, analysis=off, service=gallery-service, severity=warning; value: 1; firing since 2026-12-08T21:41:33.398496Z; Posted to Alertmanager by scripts/obs_smoke.py; checks the webhook, deduplication and closing.
+- **E2** [up; норма] up{service="storage-service", instance="1e60b4ba0cbb"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E3** [up; норма] up{service="gallery-service", instance="d62174055410"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E4** [instances; норма] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processing-service 1/1, sharing-service 1/1
+- **E5** [infrastructure; норма] up of the infrastructure: rabbitmq 1, traefik 1
+- **E6** [alerts; норма] alerts firing in Prometheus now: none; besides this alert: 0
+- **E7** [restarts; відхилення] instances started since 21:38:33 (3 min before the alert) (process_start_time_seconds): sharing-service a3a78347f9f9 at 21:40:21, storage-service 1e60b4ba0cbb at 21:40:21, processing-service 89dbb91fb9ed at 21:40:21, gallery-service d62174055410 at 21:40:21
+- **E8** [latency; норма] p99 over 1 min: gateway 45 ms (gateway:traefik_latency_seconds:p99); storage-service no requests, gallery-service no requests, sharing-service no requests (service:svitlyna_http_latency_seconds:p99); threshold 1 s
+- **E9** [errors; норма] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): storage-service -, gallery-service -, sharing-service -; threshold 5 %
+- **E10** [routes; норма] p99 by route of gallery-service over 1 min (svitlyna_http_request_duration_seconds): no requests
+- **E11** [outbox; норма] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) processing-service 0 ms, gallery-service 0 ms; unpublished rows (service:svitlyna_outbox_pending_events:max) processing-service 0, gallery-service 0; threshold 30 s
+- **E12** [queues; норма] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): gallery.image-results 0, processing.image-events.dlq 0, gallery.image-results.dlq 0, sharing.image-deleted 0, processing.image-events 0, sharing.image-deleted.dlq 0; threshold 100, dead letter queues 0
+- **E13** [container-events; норма] container events of svitlyna-gallery-service-1 (gallery-service) since 21:38:33 (3 min before the alert): 21:40:21 start
+- **E14** [container-events; норма] container events of svitlyna-storage-service-1 (storage-service) since 21:38:33 (3 min before the alert): 21:40:21 start
+- **E15** [startup; норма] instance d62174055410 of gallery-service started at 21:40:22, registered in Consul; no non-default diagnostic setting announced at startup
+- **E16** [log; відхилення] log of gallery-service: 1 line(s) 21:41:01-21:41:01 from d62174055410: WARNING gallery-service.saga: saga 86488931-b834-4eba-b638-2a9f897c1a7a compensating: dead letter from processing.image-events, reason delivery_limit
+- **E17** [summary; підсумок] deviations besides the alert E1: 2 (E7, E16); the other facts are within the normal range
+
+_Аналіз моделлю не додано: аналіз вимкнено міткою алерту analysis=off._
+
+<!-- fingerprint: 25ff55156d6a9cc9 -->
+fingerprint: 25ff55156d6a9cc9
+------------------------------ comment 2026-12-08T21:41:44Z by ops
+Повторне сповіщення Alertmanager: алерт досі firing (2026-12-08T23:41:43.966+02:00). 1
+------------------------------ comment 2026-12-08T21:42:13Z by ops
+Алерт **ObsSmoked17922** resolved.
+
+Початок: 2026-12-08T21:41:33.398496Z
+Кінець: 2026-12-08T21:41:44.120616Z
+Тривалість інциденту: 0 хв 11 с (11 с)
+
+Issue закрито автоматично workflow n8n.
+==============================================================================
+#2 [closed] ObsSmoke312fd1: gallery-service
+labels: alertmanager, resolved, warning
+created 2026-12-08T21:46:02Z, closed 2026-12-08T21:46:32Z, comments 2
+------------------------------------------------------------------------------
+Алерт **ObsSmoke312fd1** перейшов у стан firing. test alert of obs_smoke.py.
+
+| Поле | Значення |
+|---|---|
+| Сервіс | gallery-service |
+| Інстанс | - |
+| Severity | warning |
+| Значення метрики | 1 |
+| Початок | 2026-12-08T21:45:52.134199Z |
+
+Дашборд: http://localhost:3000/d/svitlyna/svitlyna?from=1796765452134&to=now
+Запит у Prometheus: http://localhost:9090/alerts
+Мітки алерту: `alertname=ObsSmoke312fd1` `analysis=off` `service=gallery-service` `severity=warning`
+
+### Факти (зібрано автоматично, 16)
+
+- **E1** [alert; алерт] alert ObsSmoke312fd1 (firing), labels alertname=ObsSmoke312fd1, analysis=off, service=gallery-service, severity=warning; value: 1; firing since 2026-12-08T21:45:52.134199Z; Posted to Alertmanager by scripts/obs_smoke.py; checks the webhook, deduplication and closing.
+- **E2** [up; норма] up{service="storage-service", instance="1e60b4ba0cbb"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E3** [up; норма] up{service="gallery-service", instance="d62174055410"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E4** [instances; норма] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processing-service 1/1, sharing-service 1/1
+- **E5** [infrastructure; норма] up of the infrastructure: rabbitmq 1, traefik 1
+- **E6** [alerts; норма] alerts firing in Prometheus now: none; besides this alert: 0
+- **E7** [restarts; норма] no service instance started since 21:42:52 (3 min before the alert) (process_start_time_seconds)
+- **E8** [latency; норма] p99 over 1 min: gateway no requests (gateway:traefik_latency_seconds:p99); storage-service no requests, gallery-service no requests, sharing-service no requests (service:svitlyna_http_latency_seconds:p99); threshold 1 s
+- **E9** [errors; норма] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): storage-service -, gallery-service -, sharing-service -; threshold 5 %
+- **E10** [routes; норма] p99 by route of gallery-service over 1 min (svitlyna_http_request_duration_seconds): /albums 5 ms
+- **E11** [outbox; норма] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) processing-service 0 ms, gallery-service 0 ms; unpublished rows (service:svitlyna_outbox_pending_events:max) processing-service 0, gallery-service 0; threshold 30 s
+- **E12** [queues; норма] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): gallery.image-results 0, processing.image-events.dlq 0, gallery.image-results.dlq 0, sharing.image-deleted 0, processing.image-events 0, sharing.image-deleted.dlq 0; threshold 100, dead letter queues 0
+- **E13** [container-events; норма] no container events (start, die, kill, oom, stop) of gallery-service, storage-service since 21:42:52 (3 min before the alert)
+- **E14** [startup; норма] instance d62174055410 of gallery-service started at 21:40:22, registered in Consul; no non-default diagnostic setting announced at startup
+- **E15** [log; норма] no warning or error lines of gallery-service since 21:42:52 (3 min before the alert)
+- **E16** [summary; підсумок] no deviation besides the alert E1: every other fact is within the normal range of the thresholds
+
+_Аналіз моделлю не додано: аналіз вимкнено міткою алерту analysis=off._
+
+<!-- fingerprint: 7e0bcced56500e5d -->
+fingerprint: 7e0bcced56500e5d
+------------------------------ comment 2026-12-08T21:46:02Z by ops
+Повторне сповіщення Alertmanager: алерт досі firing (2026-12-08T23:46:02.587+02:00). 1
+------------------------------ comment 2026-12-08T21:46:32Z by ops
+Алерт **ObsSmoke312fd1** resolved.
+
+Початок: 2026-12-08T21:45:52.134199Z
+Кінець: 2026-12-08T21:46:02.675846Z
+Тривалість інциденту: 0 хв 11 с (11 с)
+
+Issue закрито автоматично workflow n8n.
+==============================================================================
+#3 [closed] InstanceDown: processing-service (41af971f1384)
+labels: alertmanager, critical, llm-analysis, resolved
+created 2026-12-08T21:54:31Z, closed 2026-12-08T21:55:30Z, comments 1
+------------------------------------------------------------------------------
+Алерт **InstanceDown** перейшов у стан firing. processing-service instance 41af971f1384 does not answer.
+
+| Поле | Значення |
+|---|---|
+| Сервіс | processing-service |
+| Інстанс | 41af971f1384 |
+| Severity | critical |
+| Значення метрики | up = 0 |
+| Початок | 2026-12-08T21:54:10.106Z |
+
+Дашборд: http://localhost:3000/d/svitlyna/svitlyna?from=1796765950106&to=now
+Запит у Prometheus: http://localhost:9090/graph?g0.expr=up%7Bjob%3D%22services%22%7D+%3D%3D+0&g0.tab=1
+Мітки алерту: `alertname=InstanceDown` `instance=41af971f1384` `job=services` `service=processing-service` `severity=critical`
+
+### Факти (зібрано автоматично, 19)
+
+- **E1** [alert; алерт] alert InstanceDown (firing), labels alertname=InstanceDown, instance=41af971f1384, job=services, service=processing-service, severity=critical; value: up = 0; firing since 2026-12-08T21:54:10.106Z; The instance is still in the Consul catalog but the scrape of /metrics fails for 30 s; Traefik and other services no longer route to it.
+- **E2** [up; норма] up{service="storage-service", instance="1e60b4ba0cbb"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E3** [up; норма] up{service="processing-service", instance="89dbb91fb9ed"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E4** [up; відхилення] up{service="processing-service", instance="41af971f1384"} = 0 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E5** [instances; відхилення] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processing-service 1/2, sharing-service 1/1
+- **E6** [infrastructure; норма] up of the infrastructure: rabbitmq 1, traefik 1
+- **E7** [alerts; норма] alerts firing in Prometheus now: InstanceDown{service=processing-service, instance=41af971f1384}; besides this alert: 0
+- **E8** [restarts; норма] no service instance started since 21:51:10 (3 min before the alert) (process_start_time_seconds)
+- **E9** [latency; норма] p99 over 1 min: gateway no requests (gateway:traefik_latency_seconds:p99); storage-service no requests, gallery-service no requests, sharing-service no requests (service:svitlyna_http_latency_seconds:p99); threshold 1 s
+- **E10** [errors; норма] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): storage-service -, gallery-service -, sharing-service -; threshold 5 %
+- **E11** [routes; норма] p99 by route of processing-service over 1 min (svitlyna_http_request_duration_seconds): no requests
+- **E12** [outbox; норма] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) processing-service 0 ms, gallery-service 0 ms; unpublished rows (service:svitlyna_outbox_pending_events:max) processing-service 0, gallery-service 0; threshold 30 s
+- **E13** [queues; норма] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): gallery.image-results 0, processing.image-events.dlq 0, gallery.image-results.dlq 0, sharing.image-deleted 0, processing.image-events 0, sharing.image-deleted.dlq 0; threshold 100, dead letter queues 0
+- **E14** [container-events; відхилення] container events of svitlyna-processing-service-2 (processing-service) since 21:51:10 (3 min before the alert): 21:53:07 kill signal=15; 21:53:08 die exit_code=0; 21:53:08 stop; 21:53:11 start; 21:53:24 kill signal=9; 21:53:24 die exit_code=137
+- **E15** [container-events; норма] container events of svitlyna-processing-service-3 (processing-service) since 21:51:10 (3 min before the alert): 21:53:07 kill signal=15; 21:53:08 die exit_code=0; 21:53:08 stop
+- **E16** [startup; норма] instance 89dbb91fb9ed of processing-service started at 21:40:22, registered in Consul; no non-default diagnostic setting announced at startup
+- **E17** [startup; норма] instance 41af971f1384 of processing-service started at 21:53:12, registered in Consul; no non-default diagnostic setting announced at startup
+- **E18** [log; відхилення] log of processing-service: 16 line(s) 21:51:12-21:52:48 from 89dbb91fb9ed: WARNING svitlyna_common.events: processing.image-events: attempt 3/3 failed for bc9b5b9a-9927-4f0e-b615-2acac2ca7111: UnidentifiedImageError: cannot identify image file <_io.BytesIO object at 0x708cbb860270>
+- **E19** [summary; підсумок] deviations besides the alert E1: 4 (E4, E5, E14, E18); the other facts are within the normal range
+
+### Згенерований аналіз (gemini-3.5-flash-lite, не перевірено людиною)
+
+> Текст нижче згенерувала модель лише з фактів вище. Це підказка, а не висновок.
+
+**Ймовірна причина:** InstanceDown для processing-service (інстанс 41af971f1384) стався через примусове завершення роботи контейнера (exit_code 137, signal 9) (E1, E4, E5, E14), після чого інстанс перестав відповідати на запити /metrics (E4).
+
+**Впевненість:** high; **докази:** E1, E4, E5, E14
+
+**Перші перевірки:**
+1. docker compose logs processing-service
+2. docker compose ps
+
+**Чого бракує:** Логи останніх секунд життя контейнера перед SIGKILL (exit_code 137) не містять деталей причини зупинки (можливо, OOM kill).
+
+_Перевірено автоматично (спроба 1): усі 4 посилань на факти існують, з них відхилень 3; 0 назв метрик є в Prometheus або у фактах; назви сервісів справжні._
+
+<!-- fingerprint: 47d553fe48f754d2 -->
+fingerprint: 47d553fe48f754d2
+------------------------------ comment 2026-12-08T21:55:30Z by ops
+Алерт **InstanceDown** resolved.
+
+Початок: 2026-12-08T21:54:10.106Z
+Кінець: 2026-12-08T21:55:00.106Z
+Тривалість інциденту: 0 хв 50 с (50 с)
+
+Issue закрито автоматично workflow n8n.
+==============================================================================
+#4 [closed] ServiceHighLatency: gallery-service
+labels: alertmanager, llm-analysis, resolved, warning
+created 2026-12-08T21:58:23Z, closed 2026-12-08T21:59:50Z, comments 1
+------------------------------------------------------------------------------
+Алерт **ServiceHighLatency** перейшов у стан firing. p99 latency of gallery-service is 2.49s.
+
+| Поле | Значення |
+|---|---|
+| Сервіс | gallery-service |
+| Інстанс | - |
+| Severity | warning |
+| Значення метрики | p99 = 2.49s |
+| Початок | 2026-12-08T21:58:00.7Z |
+
+Дашборд: http://localhost:3000/d/svitlyna/svitlyna?from=1796766180700&to=now
+Запит у Prometheus: http://localhost:9090/graph?g0.expr=service%3Asvitlyna_http_latency_seconds%3Ap99+%3E+1+and+service%3Asvitlyna_http_requests%3Arate1m+%3E+0.2&g0.tab=1
+Мітки алерту: `alertname=ServiceHighLatency` `service=gallery-service` `severity=warning`
+
+### Факти (зібрано автоматично, 17)
+
+- **E1** [alert; алерт] alert ServiceHighLatency (firing), labels alertname=ServiceHighLatency, service=gallery-service, severity=warning; value: p99 = 2.49s; firing since 2026-12-08T21:58:00.7Z; p99 of requests handled by gallery-service above 1 s for 1 minute.
+- **E2** [up; норма] up{service="storage-service", instance="1e60b4ba0cbb"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E3** [up; норма] up{service="gallery-service", instance="51499cc6c30b"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E4** [instances; норма] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processing-service 1/1, sharing-service 1/1
+- **E5** [infrastructure; норма] up of the infrastructure: rabbitmq 1, traefik 1
+- **E6** [alerts; відхилення] alerts firing in Prometheus now: GatewayHighLatency{service=traefik}; ServiceHighLatency{service=sharing-service}; ServiceHighLatency{service=gallery-service}; besides this alert: 2
+- **E7** [restarts; відхилення] instances started since 21:55:00 (3 min before the alert) (process_start_time_seconds): gallery-service 51499cc6c30b at 21:56:14
+- **E8** [latency; відхилення] p99 over 1 min: gateway 2.49 s (gateway:traefik_latency_seconds:p99); storage-service 9 ms, gallery-service 2.49 s, sharing-service 2.49 s (service:svitlyna_http_latency_seconds:p99); threshold 1 s
+- **E9** [errors; норма] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): storage-service 0.0 %, gallery-service 0.0 %, sharing-service 0.0 %; threshold 5 %
+- **E10** [routes; відхилення] p99 by route of gallery-service over 1 min (svitlyna_http_request_duration_seconds): /images/{image_id} 2.49 s, /albums/{album_id}/images 2.49 s, /internal/images/{image_id} 2.49 s, /internal/images/{image_id}/content 2.49 s, /images/{image_id}/content 2.49 s
+- **E11** [outbox; норма] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) processing-service 0 ms, gallery-service 0 ms; unpublished rows (service:svitlyna_outbox_pending_events:max) processing-service 0, gallery-service 0; threshold 30 s
+- **E12** [queues; норма] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): gallery.image-results 0, processing.image-events.dlq 0, gallery.image-results.dlq 0, sharing.image-deleted 0, processing.image-events 0, sharing.image-deleted.dlq 0; threshold 100, dead letter queues 0
+- **E13** [container-events; норма] container events of svitlyna-gallery-service-1 (gallery-service) since 21:55:00 (3 min before the alert): 21:56:14 kill signal=15; 21:56:15 die exit_code=0; 21:56:15 stop; 21:56:15 start
+- **E14** [startup; відхилення] instance 51499cc6c30b of gallery-service started at 21:56:16, registered in Consul; at startup: non-default diagnostic setting FAULT_DELAY_MS=1500: every API request is delayed by 1.5 s
+- **E15** [log; відхилення] log of gallery-service: 1 line(s) 21:56:16-21:56:16 from 51499cc6c30b: WARNING svitlyna.startup: non-default diagnostic setting FAULT_DELAY_MS=1500: every API request is delayed by 1.5 s
+- **E16** [trace; відхилення] slowest trace of gallery-service with a server span over 1 s since 21:55:00 (3 min before the alert) (Tempo, trace f7fe6fbbcc5a7985ca473b038a5d4dd8, 1519 ms): self time by component: gallery-service 1505 ms, sharing-service 6 ms, PostgreSQL queries 5 ms, storage-service 2 ms, traefik 1 ms; threshold 500 ms
+- **E17** [summary; підсумок] deviations besides the alert E1: 7 (E6, E7, E8, E10, E14, E15, E16); the other facts are within the normal range
+
+### Згенерований аналіз (gemini-3.5-flash-lite, не перевірено людиною)
+
+> Текст нижче згенерувала модель лише з фактів вище. Це підказка, а не висновок.
+
+**Ймовірна причина:** Висока затримка gallery-service (E1, E8) спричинена наявністю діагностичного налаштування FAULT_DELAY_MS=1500 під час перезапуску сервісу (E7, E14, E15), яке штучно затримує кожен запит на 1.5 секунди (E16).
+
+**Впевненість:** high; **докази:** E1, E7, E8, E10, E14, E15, E16
+
+**Перші перевірки:**
+1. docker compose logs gallery-service
+2. перевірити змінні середовища gallery-service на наявність FAULT_DELAY_MS
+
+**Чого бракує:** Немає відсутніх даних, причину повністю пояснено фактами про конфігурацію запуску.
+
+_Перевірено автоматично (спроба 1): усі 7 посилань на факти існують, з них відхилень 6; 0 назв метрик є в Prometheus або у фактах; назви сервісів справжні._
+
+<!-- fingerprint: 220a6d6a4c666591 -->
+fingerprint: 220a6d6a4c666591
+------------------------------ comment 2026-12-08T21:59:50Z by ops
+Алерт **ServiceHighLatency** resolved.
+
+Початок: 2026-12-08T21:58:00.7Z
+Кінець: 2026-12-08T21:59:30.7Z
+Тривалість інциденту: 1 хв 30 с (90 с)
+
+Issue закрито автоматично workflow n8n.
+==============================================================================
+#5 [closed] GatewayHighLatency: traefik
+labels: alertmanager, llm-analysis, resolved, warning
+created 2026-12-08T21:58:23Z, closed 2026-12-08T21:59:50Z, comments 1
+------------------------------------------------------------------------------
+Алерт **GatewayHighLatency** перейшов у стан firing. p99 latency on the gateway is 2.49s.
+
+| Поле | Значення |
+|---|---|
+| Сервіс | traefik |
+| Інстанс | - |
+| Severity | warning |
+| Значення метрики | p99 = 2.49s |
+| Початок | 2026-12-08T21:58:00.7Z |
+
+Дашборд: http://localhost:3000/d/svitlyna/svitlyna?from=1796766180700&to=now
+Запит у Prometheus: http://localhost:9090/graph?g0.expr=gateway%3Atraefik_latency_seconds%3Ap99+%3E+1+and+gateway%3Atraefik_requests%3Arate1m+%3E+0.2&g0.tab=1
+Мітки алерту: `alertname=GatewayHighLatency` `service=traefik` `severity=warning`
+
+### Факти (зібрано автоматично, 19)
+
+- **E1** [alert; алерт] alert GatewayHighLatency (firing), labels alertname=GatewayHighLatency, service=traefik, severity=warning; value: p99 = 2.49s; firing since 2026-12-08T21:58:00.7Z; p99 of all requests through Traefik above 1 s for 1 minute.
+- **E2** [up; норма] up{service="sharing-service", instance="a3a78347f9f9"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E3** [up; норма] up{service="storage-service", instance="1e60b4ba0cbb"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E4** [up; норма] up{service="gallery-service", instance="51499cc6c30b"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E5** [instances; норма] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processing-service 1/1, sharing-service 1/1
+- **E6** [infrastructure; норма] up of the infrastructure: rabbitmq 1, traefik 1
+- **E7** [alerts; відхилення] alerts firing in Prometheus now: GatewayHighLatency{service=traefik}; ServiceHighLatency{service=gallery-service}; ServiceHighLatency{service=sharing-service}; besides this alert: 2
+- **E8** [restarts; відхилення] instances started since 21:55:00 (3 min before the alert) (process_start_time_seconds): gallery-service 51499cc6c30b at 21:56:14
+- **E9** [latency; відхилення] p99 over 1 min: gateway 2.49 s (gateway:traefik_latency_seconds:p99); storage-service 9 ms, gallery-service 2.49 s, sharing-service 2.49 s (service:svitlyna_http_latency_seconds:p99); threshold 1 s
+- **E10** [errors; норма] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): storage-service 0.0 %, gallery-service 0.0 %, sharing-service 0.0 %; threshold 5 %
+- **E11** [outbox; норма] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) processing-service 0 ms, gallery-service 0 ms; unpublished rows (service:svitlyna_outbox_pending_events:max) processing-service 0, gallery-service 0; threshold 30 s
+- **E12** [queues; норма] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): gallery.image-results 0, processing.image-events.dlq 0, gallery.image-results.dlq 0, sharing.image-deleted 0, processing.image-events 0, sharing.image-deleted.dlq 0; threshold 100, dead letter queues 0
+- **E13** [container-events; норма] container events of svitlyna-gallery-service-1 (gallery-service) since 21:55:00 (3 min before the alert): 21:56:14 kill signal=15; 21:56:15 die exit_code=0; 21:56:15 stop; 21:56:15 start
+- **E14** [log; норма] no warning or error lines of traefik since 21:55:00 (3 min before the alert)
+- **E15** [trace; відхилення] slowest trace of traefik with a server span over 1 s since 21:55:00 (3 min before the alert) (Tempo, trace f7fe6fbbcc5a7985ca473b038a5d4dd8, 1519 ms): self time by component: gallery-service 1505 ms, sharing-service 6 ms, PostgreSQL queries 5 ms, storage-service 2 ms, traefik 1 ms; threshold 500 ms
+- **E16** [container-events; норма] container events of svitlyna-gallery-service-1 (gallery-service) since 21:55:00 (3 min before the alert): 21:56:14 kill signal=15; 21:56:15 die exit_code=0; 21:56:15 stop; 21:56:15 start
+- **E17** [startup; відхилення] instance 51499cc6c30b of gallery-service started at 21:56:16, registered in Consul; at startup: non-default diagnostic setting FAULT_DELAY_MS=1500: every API request is delayed by 1.5 s
+- **E18** [log; відхилення] log of gallery-service: 1 line(s) 21:56:16-21:56:16 from 51499cc6c30b: WARNING svitlyna.startup: non-default diagnostic setting FAULT_DELAY_MS=1500: every API request is delayed by 1.5 s
+- **E19** [summary; підсумок] deviations besides the alert E1: 6 (E7, E8, E9, E15, E17, E18); the other facts are within the normal range
+
+### Згенерований аналіз (gemini-3.5-flash-lite, не перевірено людиною)
+
+> Текст нижче згенерувала модель лише з фактів вище. Це підказка, а не висновок.
+
+**Ймовірна причина:** Висока затримка у шлюзі виникла через те, що екземпляр gallery-service перезапустився з діагностичним налаштуванням FAULT_DELAY_MS=1500, яке затримує кожен запит API на 1.5 с (E8, E17, E18), що призвело до зростання p99 затримки до 2.49 с (E9) та фіксації довгого трасування (E15).
+
+**Впевненість:** high; **докази:** E1, E8, E9, E15, E17, E18
+
+**Перші перевірки:**
+1. docker compose logs gallery-service
+2. docker compose restart gallery-service
+
+**Чого бракує:** Відсутні додаткові дані щодо інших можливих причин уповільнення бази даних.
+
+_Перевірено автоматично (спроба 1): усі 6 посилань на факти існують, з них відхилень 5; 0 назв метрик є в Prometheus або у фактах; назви сервісів справжні._
+
+<!-- fingerprint: 76fdcb19732d10d8 -->
+fingerprint: 76fdcb19732d10d8
+------------------------------ comment 2026-12-08T21:59:50Z by ops
+Алерт **GatewayHighLatency** resolved.
+
+Початок: 2026-12-08T21:58:00.7Z
+Кінець: 2026-12-08T21:59:30.7Z
+Тривалість інциденту: 1 хв 30 с (90 с)
+
+Issue закрито автоматично workflow n8n.
+==============================================================================
+#6 [closed] ServiceHighLatency: sharing-service
+labels: alertmanager, llm-analysis, resolved, warning
+created 2026-12-08T21:58:23Z, closed 2026-12-08T21:59:51Z, comments 1
+------------------------------------------------------------------------------
+Алерт **ServiceHighLatency** перейшов у стан firing. p99 latency of sharing-service is 2.488s.
+
+| Поле | Значення |
+|---|---|
+| Сервіс | sharing-service |
+| Інстанс | - |
+| Severity | warning |
+| Значення метрики | p99 = 2.488s |
+| Початок | 2026-12-08T21:58:00.7Z |
+
+Дашборд: http://localhost:3000/d/svitlyna/svitlyna?from=1796766180700&to=now
+Запит у Prometheus: http://localhost:9090/graph?g0.expr=service%3Asvitlyna_http_latency_seconds%3Ap99+%3E+1+and+service%3Asvitlyna_http_requests%3Arate1m+%3E+0.2&g0.tab=1
+Мітки алерту: `alertname=ServiceHighLatency` `service=sharing-service` `severity=warning`
+
+### Факти (зібрано автоматично, 23)
+
+- **E1** [alert; алерт] alert ServiceHighLatency (firing), labels alertname=ServiceHighLatency, service=sharing-service, severity=warning; value: p99 = 2.488s; firing since 2026-12-08T21:58:00.7Z; p99 of requests handled by sharing-service above 1 s for 1 minute.
+- **E2** [up; норма] up{service="sharing-service", instance="a3a78347f9f9"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E3** [up; норма] up{service="storage-service", instance="1e60b4ba0cbb"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E4** [up; норма] up{service="gallery-service", instance="51499cc6c30b"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E5** [instances; норма] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processing-service 1/1, sharing-service 1/1
+- **E6** [infrastructure; норма] up of the infrastructure: rabbitmq 1, traefik 1
+- **E7** [alerts; відхилення] alerts firing in Prometheus now: GatewayHighLatency{service=traefik}; ServiceHighLatency{service=gallery-service}; ServiceHighLatency{service=sharing-service}; besides this alert: 2
+- **E8** [restarts; відхилення] instances started since 21:55:00 (3 min before the alert) (process_start_time_seconds): gallery-service 51499cc6c30b at 21:56:14
+- **E9** [latency; відхилення] p99 over 1 min: gateway 2.49 s (gateway:traefik_latency_seconds:p99); storage-service 9 ms, gallery-service 2.49 s, sharing-service 2.49 s (service:svitlyna_http_latency_seconds:p99); threshold 1 s
+- **E10** [errors; норма] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): storage-service 0.0 %, gallery-service 0.0 %, sharing-service 0.0 %; threshold 5 %
+- **E11** [routes; відхилення] p99 by route of sharing-service over 1 min (svitlyna_http_request_duration_seconds): /s/{token} 2.49 s, /links 2.48 s
+- **E12** [outbox; норма] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) processing-service 0 ms, gallery-service 0 ms; unpublished rows (service:svitlyna_outbox_pending_events:max) processing-service 0, gallery-service 0; threshold 30 s
+- **E13** [queues; норма] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): gallery.image-results 0, processing.image-events.dlq 0, gallery.image-results.dlq 0, sharing.image-deleted 0, processing.image-events 0, sharing.image-deleted.dlq 0; threshold 100, dead letter queues 0
+- **E14** [container-events; норма] container events of svitlyna-gallery-service-1 (gallery-service) since 21:55:00 (3 min before the alert): 21:56:14 kill signal=15; 21:56:15 die exit_code=0; 21:56:15 stop; 21:56:15 start
+- **E15** [startup; норма] instance a3a78347f9f9 of sharing-service started at 21:40:22, registered in Consul; no non-default diagnostic setting announced at startup
+- **E16** [log; відхилення] log of sharing-service: 112 line(s) 21:56:14-21:56:20 from a3a78347f9f9: ERROR svitlyna.http: POST /links 503 0.7 ms
+- **E17** [log; відхилення] log of sharing-service: 285 line(s) 21:56:14-21:56:20 from a3a78347f9f9: ERROR svitlyna.http: GET /s/{token} 503 4.0 ms
+- **E18** [log; відхилення] log of sharing-service: 8 line(s) 21:56:14-21:56:14 from a3a78347f9f9: WARNING svitlyna_common.consul: gallery-service at http://172.18.0.19:8000 is unreachable (ConnectError), trying next
+- **E19** [trace; відхилення] slowest trace of sharing-service with a server span over 1 s since 21:55:00 (3 min before the alert) (Tempo, trace 57312fd2db96673d32e761e7aa06c50b, 1523 ms): self time by component: gallery-service 1508 ms, PostgreSQL queries 5 ms, sharing-service 5 ms, storage-service 3 ms, traefik 2 ms; threshold 500 ms
+- **E20** [container-events; норма] container events of svitlyna-gallery-service-1 (gallery-service) since 21:55:00 (3 min before the alert): 21:56:14 kill signal=15; 21:56:15 die exit_code=0; 21:56:15 stop; 21:56:15 start
+- **E21** [startup; відхилення] instance 51499cc6c30b of gallery-service started at 21:56:16, registered in Consul; at startup: non-default diagnostic setting FAULT_DELAY_MS=1500: every API request is delayed by 1.5 s
+- **E22** [log; відхилення] log of gallery-service: 1 line(s) 21:56:16-21:56:16 from 51499cc6c30b: WARNING svitlyna.startup: non-default diagnostic setting FAULT_DELAY_MS=1500: every API request is delayed by 1.5 s
+- **E23** [summary; підсумок] deviations besides the alert E1: 10 (E7, E8, E9, E11, E16, E17, E18, E19, E21, E22); the other facts are within the normal range
+
+### Згенерований аналіз (gemini-3.5-flash-lite, не перевірено людиною)
+
+> Текст нижче згенерувала модель лише з фактів вище. Це підказка, а не висновок.
+
+**Ймовірна причина:** Висока затримка sharing-service спричинена тим, що gallery-service перезапустився з діагностичним налаштуванням FAULT_DELAY_MS=1500, яке додає затримку 1.5 с до кожного запиту API (E8, E19, E21, E22), через що sharing-service чекає на відповідь від gallery-service (E18, E19).
+
+**Впевненість:** high; **докази:** E1, E8, E18, E19, E21, E22
+
+**Перші перевірки:**
+1. docker compose logs gallery-service
+2. docker compose restart gallery-service
+
+**Чого бракує:** Немає інших пропущених фактів, причину повністю пояснено поточним набором даних.
+
+_Перевірено автоматично (спроба 1): усі 6 посилань на факти існують, з них відхилень 5; 0 назв метрик є в Prometheus або у фактах; назви сервісів справжні._
+
+<!-- fingerprint: 63aa2766c727cedb -->
+fingerprint: 63aa2766c727cedb
+------------------------------ comment 2026-12-08T21:59:50Z by ops
+Алерт **ServiceHighLatency** resolved.
+
+Початок: 2026-12-08T21:58:00.7Z
+Кінець: 2026-12-08T21:59:20.7Z
+Тривалість інциденту: 1 хв 20 с (80 с)
+
+Issue закрито автоматично workflow n8n.
+==============================================================================
+#7 [closed] ObsSmoke73b90a: gallery-service
+labels: alertmanager, resolved, warning
+created 2026-12-08T22:03:28Z, closed 2026-12-08T22:03:57Z, comments 2
+------------------------------------------------------------------------------
+Алерт **ObsSmoke73b90a** перейшов у стан firing. test alert of obs_smoke.py.
+
+| Поле | Значення |
+|---|---|
+| Сервіс | gallery-service |
+| Інстанс | - |
+| Severity | warning |
+| Значення метрики | 1 |
+| Початок | 2026-12-08T22:03:16.95263Z |
+
+Дашборд: http://localhost:3000/d/svitlyna/svitlyna?from=1796766496952&to=now
+Запит у Prometheus: http://localhost:9090/alerts
+Мітки алерту: `alertname=ObsSmoke73b90a` `analysis=off` `service=gallery-service` `severity=warning`
+
+### Факти (зібрано автоматично, 16)
+
+- **E1** [alert; алерт] alert ObsSmoke73b90a (firing), labels alertname=ObsSmoke73b90a, analysis=off, service=gallery-service, severity=warning; value: 1; firing since 2026-12-08T22:03:16.95263Z; Posted to Alertmanager by scripts/obs_smoke.py; checks the webhook, deduplication and closing.
+- **E2** [up; норма] up{service="storage-service", instance="1e60b4ba0cbb"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E3** [up; норма] up{service="gallery-service", instance="760f2a28270b"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E4** [instances; норма] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processing-service 1/1, sharing-service 1/1
+- **E5** [infrastructure; норма] up of the infrastructure: rabbitmq 1, traefik 1
+- **E6** [alerts; норма] alerts firing in Prometheus now: none; besides this alert: 0
+- **E7** [restarts; норма] no service instance started since 22:00:16 (3 min before the alert) (process_start_time_seconds)
+- **E8** [latency; норма] p99 over 1 min: gateway no requests (gateway:traefik_latency_seconds:p99); storage-service no requests, gallery-service no requests, sharing-service no requests (service:svitlyna_http_latency_seconds:p99); threshold 1 s
+- **E9** [errors; норма] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): storage-service -, gallery-service -, sharing-service -; threshold 5 %
+- **E10** [routes; норма] p99 by route of gallery-service over 1 min (svitlyna_http_request_duration_seconds): /albums 5 ms
+- **E11** [outbox; норма] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) processing-service 0 ms, gallery-service 0 ms; unpublished rows (service:svitlyna_outbox_pending_events:max) processing-service 0, gallery-service 0; threshold 30 s
+- **E12** [queues; норма] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): gallery.image-results 0, processing.image-events.dlq 0, gallery.image-results.dlq 0, sharing.image-deleted 0, processing.image-events 0, sharing.image-deleted.dlq 0; threshold 100, dead letter queues 0
+- **E13** [container-events; норма] no container events (start, die, kill, oom, stop) of gallery-service, storage-service since 22:00:16 (3 min before the alert)
+- **E14** [startup; норма] instance 760f2a28270b of gallery-service started at 21:58:46, registered in Consul; no non-default diagnostic setting announced at startup
+- **E15** [log; норма] no warning or error lines of gallery-service since 22:00:16 (3 min before the alert)
+- **E16** [summary; підсумок] no deviation besides the alert E1: every other fact is within the normal range of the thresholds
+
+_Аналіз моделлю не додано: аналіз вимкнено міткою алерту analysis=off._
+
+<!-- fingerprint: 02385437e92ebeec -->
+fingerprint: 02385437e92ebeec
+------------------------------ comment 2026-12-08T22:03:29Z by ops
+Повторне сповіщення Alertmanager: алерт досі firing (2026-12-09T00:03:29.396+02:00). 1
+------------------------------ comment 2026-12-08T22:03:57Z by ops
+Алерт **ObsSmoke73b90a** resolved.
+
+Початок: 2026-12-08T22:03:16.95263Z
+Кінець: 2026-12-08T22:03:31.518208Z
+Тривалість інциденту: 0 хв 15 с (15 с)
+
+Issue закрито автоматично workflow n8n.
+==============================================================================
+#8 [closed] InfrastructureDown: rabbitmq (rabbitmq:15692)
+labels: alertmanager, critical, llm-analysis, resolved
+created 2026-12-08T22:05:31Z, closed 2026-12-08T22:07:00Z, comments 1
+------------------------------------------------------------------------------
+Алерт **InfrastructureDown** перейшов у стан firing. rabbitmq does not answer.
+
+| Поле | Значення |
+|---|---|
+| Сервіс | rabbitmq |
+| Інстанс | rabbitmq:15692 |
+| Severity | critical |
+| Значення метрики | up = 0 |
+| Початок | 2026-12-08T22:05:10.106Z |
+
+Дашборд: http://localhost:3000/d/svitlyna/svitlyna?from=1796766610106&to=now
+Запит у Prometheus: http://localhost:9090/graph?g0.expr=up%7Bjob%3D~%22traefik%7Crabbitmq%22%7D+%3D%3D+0&g0.tab=1
+Мітки алерту: `alertname=InfrastructureDown` `instance=rabbitmq:15692` `job=rabbitmq` `service=rabbitmq` `severity=critical`
+
+### Факти (зібрано автоматично, 15)
+
+- **E1** [alert; алерт] alert InfrastructureDown (firing), labels alertname=InfrastructureDown, instance=rabbitmq:15692, job=rabbitmq, service=rabbitmq, severity=critical; value: up = 0; firing since 2026-12-08T22:05:10.106Z; The metrics endpoint of rabbitmq fails for 30 s.
+- **E2** [instances; норма] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processing-service 1/1, sharing-service 1/1
+- **E3** [infrastructure; відхилення] up of the infrastructure: rabbitmq 0, traefik 1
+- **E4** [alerts; норма] alerts firing in Prometheus now: InfrastructureDown{service=rabbitmq, instance=rabbitmq:15692}; besides this alert: 0
+- **E5** [restarts; норма] no service instance started since 22:02:10 (3 min before the alert) (process_start_time_seconds)
+- **E6** [latency; норма] p99 over 1 min: gateway 96 ms (gateway:traefik_latency_seconds:p99); storage-service 70 ms, gallery-service 73 ms, sharing-service 132 ms (service:svitlyna_http_latency_seconds:p99); threshold 1 s
+- **E7** [errors; норма] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): storage-service 0.0 %, gallery-service 0.0 %, sharing-service 0.0 %; threshold 5 %
+- **E8** [outbox; відхилення] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) processing-service 0 ms, gallery-service 34.22 s; unpublished rows (service:svitlyna_outbox_pending_events:max) processing-service 0, gallery-service 140; threshold 30 s
+- **E9** [queues; відхилення] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): no data (RabbitMQ is not scraped); threshold 100, dead letter queues 0
+- **E10** [container-events; норма] container events of svitlyna-rabbitmq-1 (rabbitmq) since 22:02:10 (3 min before the alert): 22:04:34 kill signal=15; 22:04:35 die exit_code=0; 22:04:35 stop
+- **E11** [log; відхилення] log of rabbitmq: 3 line(s) 22:04:33-22:04:33 from 0c052818096a:  : 2026-12-08 22:04:33.866817+00:00 [error] <0.807.0>  operation none caused a connection exception connection_forced: "broker forced connection closure with reason 'shutdown'"
+- **E12** [log; відхилення] log of rabbitmq: 3 line(s) 22:04:33-22:04:33 from 0c052818096a:  : 2026-12-08 22:04:33.866817+00:00 [error] <0.807.0> Error on AMQP connection <0.807.0> (172.18.0.16:44738 -> 172.18.0.5:5672, vhost: '/', user: 'svitlyna', state: running), channel 0:
+- **E13** [log; відхилення] log of rabbitmq: 1 line(s) 22:04:33-22:04:33 from 0c052818096a:  : 2026-12-08 22:04:33.857707+00:00 [warning] <0.651.0> HTTP listener registry could not find context rabbitmq_management_tls
+- **E14** [log; відхилення] log of rabbitmq: 1 line(s) 22:04:33-22:04:33 from 0c052818096a:  : 2026-12-08 22:04:33.852600+00:00 [warning] <0.651.0> HTTP listener registry could not find context rabbitmq_prometheus_tls
+- **E15** [summary; підсумок] deviations besides the alert E1: 7 (E3, E8, E9, E11, E12, E13, E14); the other facts are within the normal range
+
+### Згенерований аналіз (gemini-3.5-flash-lite, не перевірено людиною)
+
+> Текст нижче згенерувала модель лише з фактів вище. Це підказка, а не висновок.
+
+**Ймовірна причина:** Сервіс rabbitmq зупинено (E10), через що не відповідає його ендпоінт метрик (E1, E3), а також затримуються повідомлення в outbox галереї (E8) і зникли метрики черг (E9).
+
+**Впевненість:** high; **докази:** E1, E3, E8, E9, E10, E11
+
+**Перші перевірки:**
+1. docker compose ps
+2. docker compose logs rabbitmq
+3. docker compose start rabbitmq
+
+**Чого бракує:** Відсутні детальні причини чому було надіслано сигнал зупинки контейнера.
+
+_Перевірено автоматично (спроба 1): усі 6 посилань на факти існують, з них відхилень 4; 0 назв метрик є в Prometheus або у фактах; назви сервісів справжні._
+
+<!-- fingerprint: f7bcc64d549f5c05 -->
+fingerprint: f7bcc64d549f5c05
+------------------------------ comment 2026-12-08T22:07:00Z by ops
+Алерт **InfrastructureDown** resolved.
+
+Початок: 2026-12-08T22:05:10.106Z
+Кінець: 2026-12-08T22:06:50.106Z
+Тривалість інциденту: 1 хв 40 с (100 с)
+
+Issue закрито автоматично workflow n8n.
+==============================================================================
+#9 [closed] OutboxLag: gallery-service
+labels: alertmanager, critical, llm-analysis, resolved
+created 2026-12-08T22:06:17Z, closed 2026-12-08T22:07:45Z, comments 1
+------------------------------------------------------------------------------
+Алерт **OutboxLag** перейшов у стан firing. events of gallery-service wait in the outbox for 1m 6s.
+
+| Поле | Значення |
+|---|---|
+| Сервіс | gallery-service |
+| Інстанс | - |
+| Severity | critical |
+| Значення метрики | oldest unpublished event = 1m 6s |
+| Початок | 2026-12-08T22:05:55.213Z |
+
+Дашборд: http://localhost:3000/d/svitlyna/svitlyna?from=1796766655213&to=now
+Запит у Prometheus: http://localhost:9090/graph?g0.expr=service%3Asvitlyna_outbox_lag_seconds%3Amax+%3E+30&g0.tab=1
+Мітки алерту: `alertname=OutboxLag` `service=gallery-service` `severity=critical`
+
+### Факти (зібрано автоматично, 21)
+
+- **E1** [alert; алерт] alert OutboxLag (firing), labels alertname=OutboxLag, service=gallery-service, severity=critical; value: oldest unpublished event = 1m 6s; firing since 2026-12-08T22:05:55.213Z; The oldest unpublished outbox row is older than 30 s: the relay cannot publish (broker unavailable?), sagas do not move on.
+- **E2** [up; норма] up{service="storage-service", instance="1e60b4ba0cbb"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E3** [up; норма] up{service="gallery-service", instance="760f2a28270b"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+- **E4** [instances; норма] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processing-service 1/1, sharing-service 1/1
+- **E5** [infrastructure; відхилення] up of the infrastructure: rabbitmq 0, traefik 1
+- **E6** [alerts; відхилення] alerts firing in Prometheus now: OutboxLag{service=gallery-service}; InfrastructureDown{service=rabbitmq, instance=rabbitmq:15692}; besides this alert: 1
+- **E7** [restarts; норма] no service instance started since 22:02:55 (3 min before the alert) (process_start_time_seconds)
+- **E8** [latency; норма] p99 over 1 min: gateway 124 ms (gateway:traefik_latency_seconds:p99); storage-service 90 ms, gallery-service 99 ms, sharing-service 145 ms (service:svitlyna_http_latency_seconds:p99); threshold 1 s
+- **E9** [errors; норма] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): storage-service 0.0 %, gallery-service 0.0 %, sharing-service 0.0 %; threshold 5 %
+- **E10** [routes; норма] p99 by route of gallery-service over 1 min (svitlyna_http_request_duration_seconds): /albums/{album_id}/images 194 ms, /images/{image_id}/content 66 ms, /internal/images/{image_id} 61 ms, /quota 60 ms, /internal/images/{image_id}/content 60 ms
+- **E11** [outbox; відхилення] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) processing-service 0 ms, gallery-service 76.75 s; unpublished rows (service:svitlyna_outbox_pending_events:max) processing-service 0, gallery-service 299; threshold 30 s
+- **E12** [queues; відхилення] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): no data (RabbitMQ is not scraped); threshold 100, dead letter queues 0
+- **E13** [container-events; норма] no container events (start, die, kill, oom, stop) of gallery-service, storage-service since 22:02:55 (3 min before the alert)
+- **E14** [startup; норма] instance 760f2a28270b of gallery-service started at 21:58:46, registered in Consul; no non-default diagnostic setting announced at startup
+- **E15** [log; відхилення] log of gallery-service: 12 line(s) 22:04:42-22:06:13 from 760f2a28270b: WARNING aio_pika.robust_connection: Connection attempt to "amqp://svitlyna:******@rabbitmq:5672/" failed: [Errno -2] Name or service not known. Reconnecting after 5 seconds.
+- **E16** [log; відхилення] log of gallery-service: 12 line(s) 22:04:42-22:06:13 from 760f2a28270b: ERROR aiormq.connection: error when creating transport: <AMQPConnectionError: (-2, 'Name or service not known')>
+- **E17** [log; відхилення] log of gallery-service: 1 line(s) 22:04:33-22:04:33 from 760f2a28270b: WARNING aio_pika.robust_connection: Connection attempt to "amqp://svitlyna:******@rabbitmq:5672/" failed: [Errno 111] Connect call failed ('172.18.0.5', 5672). Reconnecting after 5 seconds.
+- **E18** [log; відхилення] log of gallery-service: 1 line(s) 22:04:33-22:04:33 from 760f2a28270b: ERROR aiormq.connection: error when creating transport: <AMQPConnectionError: (111, "Connect call failed ('172.18.0.5', 5672)")>
+- **E19** [log; відхилення] log of gallery-service: 2 line(s) 22:04:33-22:04:33 from 760f2a28270b: ERROR aio_pika.tools: Callback <OneShotCallback: cb=<bound method RobustChannel._on_close of <aio_pika.robust_channel.RobustChannel object at 0x7d79accf0590>>> error: ChannelInvalidStateError: No active transport in channel
+- **E20** [log; відхилення] log of gallery-service: 4 more kinds of warning/error lines (4 lines) since 22:02:55 (3 min before the alert)
+- **E21** [summary; підсумок] deviations besides the alert E1: 10 (E5, E6, E11, E12, E15, E16, E17, E18, E19, E20); the other facts are within the normal range
+
+### Згенерований аналіз (gemini-3.5-flash-lite, не перевірено людиною)
+
+> Текст нижче згенерувала модель лише з фактів вище. Це підказка, а не висновок.
+
+**Ймовірна причина:** Проблема виникла через недоступність брокера повідомлень RabbitMQ (E5, E6), що призвело до неможливості публікації подій з outbox сервісу gallery-service (E11) та помилок підключення у логах (E15, E16, E17, E18, E19).
+
+**Впевненість:** high; **докази:** E1, E5, E6, E11, E15, E16, E17, E18, E19
+
+**Перші перевірки:**
+1. docker compose ps
+2. docker compose logs rabbitmq
+3. docker compose restart rabbitmq
+
+**Чого бракує:** Відсутні додаткові дані про причину зупинки контейнера RabbitMQ у системних подіях Docker.
+
+_Перевірено автоматично (спроба 1): усі 9 посилань на факти існують, з них відхилень 8; 0 назв метрик є в Prometheus або у фактах; назви сервісів справжні._
+
+<!-- fingerprint: 46a89f98481627d0 -->
+fingerprint: 46a89f98481627d0
+------------------------------ comment 2026-12-08T22:07:45Z by ops
+Алерт **OutboxLag** resolved.
+
+Початок: 2026-12-08T22:05:55.213Z
+Кінець: 2026-12-08T22:07:15.213Z
+Тривалість інциденту: 1 хв 20 с (80 с)
+
+Issue закрито автоматично workflow n8n.
+==============================================================================

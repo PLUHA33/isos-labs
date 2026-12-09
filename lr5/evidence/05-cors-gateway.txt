@@ -1,0 +1,167 @@
+$ python scripts/cors_demo.py
+
+--- gallery-service: preflight from http://cad.kpi.ua, no token
+OPTIONS /albums  {"Origin": "http://cad.kpi.ua", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization"}
+  direct gallery-service:8000: 200
+    access-control-allow-headers: Accept, Accept-Language, Authorization, Content-Language, Content-Type
+    access-control-allow-methods: GET, POST, PATCH, DELETE
+    access-control-allow-origin: http://cad.kpi.ua
+    access-control-max-age: 600
+    content-type: text/plain; charset=utf-8
+    vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+  gateway localhost:8080/api/gallery: 200
+    access-control-allow-headers: Accept, Accept-Language, Authorization, Content-Language, Content-Type
+    access-control-allow-methods: GET, POST, PATCH, DELETE
+    access-control-allow-origin: http://cad.kpi.ua
+    access-control-max-age: 600
+    content-type: text/plain; charset=utf-8
+    vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+  status and CORS headers identical: True
+
+--- gallery-service: GET from http://cad.kpi.ua with a token
+GET /albums  {"Origin": "http://cad.kpi.ua", "Authorization": "Bearer eyJhb...(token)"}
+  direct gallery-service:8000: 200
+    access-control-allow-origin: http://cad.kpi.ua
+    access-control-expose-headers: X-Instance
+    content-type: application/json
+    vary: Origin
+    x-instance: gallery-service@fe6d899979c7
+  gateway localhost:8080/api/gallery: 200
+    access-control-allow-origin: http://cad.kpi.ua
+    access-control-expose-headers: X-Instance
+    content-type: application/json
+    vary: Origin
+    x-instance: gallery-service@fe6d899979c7
+  status and CORS headers identical: True
+
+--- gallery-service: preflight from https://evil.example, no token
+OPTIONS /albums  {"Origin": "https://evil.example", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization"}
+  direct gallery-service:8000: 400
+    access-control-allow-headers: Accept, Accept-Language, Authorization, Content-Language, Content-Type
+    access-control-allow-methods: GET, POST, PATCH, DELETE
+    access-control-max-age: 600
+    content-type: text/plain; charset=utf-8
+    vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+  gateway localhost:8080/api/gallery: 400
+    access-control-allow-headers: Accept, Accept-Language, Authorization, Content-Language, Content-Type
+    access-control-allow-methods: GET, POST, PATCH, DELETE
+    access-control-max-age: 600
+    content-type: text/plain; charset=utf-8
+    vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+  status and CORS headers identical: True
+
+--- gallery-service: GET from https://evil.example with a token
+GET /albums  {"Origin": "https://evil.example", "Authorization": "Bearer eyJhb...(token)"}
+  direct gallery-service:8000: 200
+    access-control-expose-headers: X-Instance
+    content-type: application/json
+    vary: Origin
+    x-instance: gallery-service@fe6d899979c7
+  gateway localhost:8080/api/gallery: 200
+    access-control-expose-headers: X-Instance
+    content-type: application/json
+    vary: Origin
+    x-instance: gallery-service@fe6d899979c7
+  status and CORS headers identical: True
+
+--- sharing-service: preflight from http://cad.kpi.ua, no token
+OPTIONS /links?image_id=00000000-0000-0000-0000-000000000000  {"Origin": "http://cad.kpi.ua", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization"}
+  direct sharing-service:8000: 200
+    access-control-allow-headers: Accept, Accept-Language, Authorization, Content-Language, Content-Type
+    access-control-allow-methods: GET, POST, PATCH, DELETE
+    access-control-allow-origin: http://cad.kpi.ua
+    access-control-max-age: 600
+    content-type: text/plain; charset=utf-8
+    vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+  gateway localhost:8080/api/sharing: 200
+    access-control-allow-headers: Accept, Accept-Language, Authorization, Content-Language, Content-Type
+    access-control-allow-methods: GET, POST, PATCH, DELETE
+    access-control-allow-origin: http://cad.kpi.ua
+    access-control-max-age: 600
+    content-type: text/plain; charset=utf-8
+    vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+  status and CORS headers identical: True
+
+--- sharing-service: GET from http://cad.kpi.ua with a token
+GET /links?image_id=00000000-0000-0000-0000-000000000000  {"Origin": "http://cad.kpi.ua", "Authorization": "Bearer eyJhb...(token)"}
+  direct sharing-service:8000: 200
+    access-control-allow-origin: http://cad.kpi.ua
+    access-control-expose-headers: X-Instance
+    content-type: application/json
+    vary: Origin
+    x-instance: sharing-service@0f5fe4d50a87
+  gateway localhost:8080/api/sharing: 200
+    access-control-allow-origin: http://cad.kpi.ua
+    access-control-expose-headers: X-Instance
+    content-type: application/json
+    vary: Origin
+    x-instance: sharing-service@0f5fe4d50a87
+  status and CORS headers identical: True
+
+--- sharing-service: preflight from https://evil.example, no token
+OPTIONS /links?image_id=00000000-0000-0000-0000-000000000000  {"Origin": "https://evil.example", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization"}
+  direct sharing-service:8000: 400
+    access-control-allow-headers: Accept, Accept-Language, Authorization, Content-Language, Content-Type
+    access-control-allow-methods: GET, POST, PATCH, DELETE
+    access-control-max-age: 600
+    content-type: text/plain; charset=utf-8
+    vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+  gateway localhost:8080/api/sharing: 400
+    access-control-allow-headers: Accept, Accept-Language, Authorization, Content-Language, Content-Type
+    access-control-allow-methods: GET, POST, PATCH, DELETE
+    access-control-max-age: 600
+    content-type: text/plain; charset=utf-8
+    vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+  status and CORS headers identical: True
+
+--- sharing-service: GET from https://evil.example with a token
+GET /links?image_id=00000000-0000-0000-0000-000000000000  {"Origin": "https://evil.example", "Authorization": "Bearer eyJhb...(token)"}
+  direct sharing-service:8000: 200
+    access-control-expose-headers: X-Instance
+    content-type: application/json
+    vary: Origin
+    x-instance: sharing-service@0f5fe4d50a87
+  gateway localhost:8080/api/sharing: 200
+    access-control-expose-headers: X-Instance
+    content-type: application/json
+    vary: Origin
+    x-instance: sharing-service@0f5fe4d50a87
+  status and CORS headers identical: True
+
+--- gallery-service: GET from http://cad.kpi.ua without a token (401 keeps CORS)
+GET /albums  {"Origin": "http://cad.kpi.ua"}
+  direct gallery-service:8000: 401
+    access-control-allow-origin: http://cad.kpi.ua
+    access-control-expose-headers: X-Instance
+    content-type: application/json
+    vary: Origin
+    www-authenticate: Bearer realm="svitlyna"
+    x-instance: gallery-service@fe6d899979c7
+  gateway localhost:8080/api/gallery: 401
+    access-control-allow-origin: http://cad.kpi.ua
+    access-control-expose-headers: X-Instance
+    content-type: application/json
+    vary: Origin
+    www-authenticate: Bearer realm="svitlyna"
+    x-instance: gallery-service@fe6d899979c7
+  status and CORS headers identical: True
+
+--- gallery-service: preflight for PUT (method not allowed)
+OPTIONS /albums  {"Origin": "http://cad.kpi.ua", "Access-Control-Request-Method": "PUT"}
+  direct gallery-service:8000: 400
+    access-control-allow-headers: Accept, Accept-Language, Authorization, Content-Language, Content-Type
+    access-control-allow-methods: GET, POST, PATCH, DELETE
+    access-control-allow-origin: http://cad.kpi.ua
+    access-control-max-age: 600
+    content-type: text/plain; charset=utf-8
+    vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+  gateway localhost:8080/api/gallery: 400
+    access-control-allow-headers: Accept, Accept-Language, Authorization, Content-Language, Content-Type
+    access-control-allow-methods: GET, POST, PATCH, DELETE
+    access-control-allow-origin: http://cad.kpi.ua
+    access-control-max-age: 600
+    content-type: text/plain; charset=utf-8
+    vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+  status and CORS headers identical: True
+
+10/10 cases: the gateway passed status and CORS headers unchanged

@@ -1,0 +1,247 @@
+name: svitlyna
+
+# Common settings of the four Python services. None of them publishes a port:
+# the outside world reaches them only through Traefik, and every instance
+# registers itself in Consul, so `docker compose up --scale <svc>=N` works.
+x-python-service: &python-service
+  restart: unless-stopped
+  environment: &service-env
+    CONSUL_HTTP_ADDR: http://consul:8500
+    RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+    MAX_ATTEMPTS: "3"            # deliveries of one message before it goes to the DLQ
+    RETRY_DELAY_SECONDS: "1"     # pause before a failed message is returned to the queue
+  depends_on: &service-deps
+    consul:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+
+x-build-common: &build-common
+  common: ./libs/svitlyna-common
+
+services:
+  # --- infrastructure ---
+  traefik:
+    image: traefik:v3.5
+    command:
+      - --entrypoints.web.address=:80
+      - --providers.consulcatalog=true
+      - --providers.consulcatalog.endpoint.address=consul:8500
+      - --providers.consulcatalog.exposedByDefault=false
+      - --providers.consulcatalog.refreshInterval=5s
+      - --api.dashboard=true
+      - --api.insecure=true
+      - --ping=true
+    ports:
+      - "8080:80"     # gateway
+      - "8081:8080"   # dashboard
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      consul:
+        condition: service_healthy
+    restart: unless-stopped
+
+  consul:
+    image: hashicorp/consul:1.21
+    command: agent -dev -client=0.0.0.0 -ui
+    volumes:
+      - ./consul/web.json:/consul/config/web.json:ro
+    ports:
+      - "8500:8500"
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4.1-management-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      GALLERY_DB_PASSWORD: ${GALLERY_DB_PASSWORD}
+      SHARING_DB_PASSWORD: ${SHARING_DB_PASSWORD}
+      PROCESSING_DB_PASSWORD: ${PROCESSING_DB_PASSWORD}
+    volumes:
+      - ./postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+      - postgres-data:/var/lib/postgresql/data
+    # no published port: only the services on the compose network use it
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  minio:
+    # MinIO stopped publishing official images; this is a community build of the same server
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # --- application services ---
+  gallery-service:
+    <<: *python-service
+    build:
+      context: ./gallery-service
+      additional_contexts: *build-common
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+asyncpg://gallery:${GALLERY_DB_PASSWORD}@postgres:5432/gallery
+      QUOTA_LIMIT_MB: "50"
+      SAGA_TIMEOUT_SECONDS: ${SAGA_TIMEOUT_SECONDS:-30}
+      SAGA_SCAN_INTERVAL_SECONDS: "5"
+    depends_on:
+      <<: *service-deps
+      postgres:
+        condition: service_healthy
+
+  storage-service:
+    <<: *python-service
+    build:
+      context: ./storage-service
+      additional_contexts: *build-common
+    environment:
+      <<: *service-env
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+    depends_on:
+      <<: *service-deps
+      minio:
+        condition: service_healthy
+
+  processing-service:
+    <<: *python-service
+    build:
+      context: ./processing-service
+      additional_contexts: *build-common
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+asyncpg://processing:${PROCESSING_DB_PASSWORD}@postgres:5432/processing
+    depends_on:
+      <<: *service-deps
+      postgres:
+        condition: service_healthy
+
+  sharing-service:
+    <<: *python-service
+    build:
+      context: ./sharing-service
+      additional_contexts: *build-common
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+asyncpg://sharing:${SHARING_DB_PASSWORD}@postgres:5432/sharing
+    depends_on:
+      <<: *service-deps
+      postgres:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    restart: unless-stopped
+
+  # --- AI integration (ЛР4) ---
+  mcp-server:
+    build:
+      context: ./mcp-server
+      additional_contexts:
+        <<: *build-common
+        ai: ./libs/svitlyna-ai
+    environment:
+      CONSUL_HTTP_ADDR: http://consul:8500
+      SVITLYNA_API_URL: http://traefik       # REST API through the gateway, as any client
+      SAMPLES_DIR: /samples
+      MCP_PORT: "8765"
+      MCP_RATE_LIMIT_PER_MINUTE: ${MCP_RATE_LIMIT_PER_MINUTE:-60}
+      MCP_ALLOW_DESTRUCTIVE: ${MCP_ALLOW_DESTRUCTIVE:-false}
+    volumes:
+      - ./samples:/samples:ro
+    ports:
+      - "8765:8765"   # Streamable HTTP, path /mcp
+    depends_on:
+      traefik:
+        condition: service_healthy
+    restart: unless-stopped
+
+  a2a-producer:
+    build: &agents-build
+      context: ./agents
+      additional_contexts:
+        ai: ./libs/svitlyna-ai
+    command: ["python", "-m", "app.producer"]
+    env_file: ../.env   # GEMINI_API_KEY, kept outside src/
+    environment: &agent-env
+      SVITLYNA_API_URL: http://traefik
+      SAMPLES_DIR: /samples
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      LLM_LEDGER: /usage/ledger.jsonl
+      A2A_PORT: "9101"
+      A2A_PUBLIC_URL: http://a2a-producer:9101   # the address other agents use
+    volumes: &agent-volumes
+      - ./samples:/samples:ro
+      - ./.llm-usage:/usage
+    ports:
+      - "9101:9101"
+    depends_on:
+      traefik:
+        condition: service_healthy
+    restart: unless-stopped
+
+  a2a-consumer:
+    build: *agents-build
+    command: ["python", "-m", "app.consumer"]
+    env_file: ../.env
+    environment:
+      <<: *agent-env
+      A2A_PORT: "9102"
+      A2A_PUBLIC_URL: http://localhost:9102
+      PRODUCER_URL: http://a2a-producer:9101
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+    volumes: *agent-volumes
+    ports:
+      - "9102:9102"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      a2a-producer:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  rabbitmq-data:
+  minio-data:

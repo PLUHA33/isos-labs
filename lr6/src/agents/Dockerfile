@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1
+# One image for both agents; compose picks the module (app.producer or app.consumer).
+
+# --- build stage: resolve dependencies into /app/.venv with uv ---
+FROM python:3.12-slim AS builder
+COPY --from=ghcr.io/astral-sh/uv:0.9.5 /uv /bin/uv
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=0
+WORKDIR /app
+# shared libraries come from the "common" and "ai" build contexts (see compose.yaml)
+COPY --from=common . /libs/svitlyna-common
+COPY --from=ai . /libs/svitlyna-ai
+COPY pyproject.toml uv.lock ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev --no-editable
+
+# --- runtime stage: only the virtualenv and the code ---
+FROM python:3.12-slim
+RUN useradd --system --uid 10001 --no-create-home app
+WORKDIR /app
+COPY --from=builder /app/.venv /app/.venv
+COPY app ./app
+ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
+USER app
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"A2A_PORT\"]}/.well-known/agent-card.json', timeout=2)"]

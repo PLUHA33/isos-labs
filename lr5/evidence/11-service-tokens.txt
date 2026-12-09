@@ -1,0 +1,18 @@
+$ python scripts/service_tokens_demo.py
+=== 1. tokens of the service clients (payload, signature not shown)
+svc-gallery: {"iss": "http://localhost:8180/realms/svitlyna", "aud": "storage-service", "azp": "svc-gallery", "scope": "storage:write storage:read", "sub": "a8497042-d8f9-48a1-a526-81ac2f30c82e", "iat": 1796675895, "exp": 1796676195}
+svc-processing: {"iss": "http://localhost:8180/realms/svitlyna", "aud": "storage-service", "azp": "svc-processing", "scope": "storage:write storage:read", "sub": "67c6f9d0-7cab-46ec-9c32-4867819d48d7", "iat": 1796675895, "exp": 1796676195}
+svc-sharing: {"iss": "http://localhost:8180/realms/svitlyna", "aud": "gallery-service", "azp": "svc-sharing", "scope": "gallery:read-any", "sub": "8e3a5e14-a6d7-431e-8a3e-a9cfb47fc533", "iat": 1796675895, "exp": 1796676195}
+
+=== token requests made by the services since they started
+  2026-12-07 20:36:45,634 INFO [fe6d899979c7] svitlyna.tokens: token of svc-gallery obtained: scope 'storage:write storage:read', expires in 300 s
+  2026-12-07 20:36:45,684 INFO [4dc036ae5812] svitlyna.tokens: token of svc-processing obtained: scope 'storage:write storage:read', expires in 300 s
+  2026-12-07 20:36:46,227 INFO [0f5fe4d50a87] svitlyna.tokens: token of svc-sharing obtained: scope 'gallery:read-any', expires in 300 s
+
+=== 2. load from 2026-12-07T20:38:15Z: 5 uploads, 5 thumbnails, 5 views of a public link
+  5 images ['READY', 'READY', 'READY', 'READY', 'READY'], link views [200, 200, 200, 200, 200]
+  storage-service calls with a service token in this window: 10 PUT, by ['svc-gallery', 'svc-processing']
+  new tokens requested by the services in this window: 0
+
+=== 3. /demo/chain: user -> sharing (share:manage) -> gallery (svc-sharing, gallery:read-any) -> storage (svc-gallery, storage:read)
+  200 {"text":"user -> sharing-service@0f5fe4d50a87 -> gallery-service@fe6d899979c7 -> storage-service@d9d0744f05b8"}

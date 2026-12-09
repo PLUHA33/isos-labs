@@ -1,0 +1,171 @@
+$ uv run --project assistant python scripts/a2a_demo.py all
+$ GET http://localhost:9101/.well-known/agent-card.json
+{
+  "name": "Svitlyna producer",
+  "description": "Produces image events of the Svitlyna gallery (image.uploaded, image.updated) through gallery-service and its transactional outbox. Accepts free-text requests.",
+  "supportedInterfaces": [
+    {
+      "url": "http://a2a-producer:9101",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "version": "0.1.0",
+  "capabilities": {
+    "streaming": true
+  },
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "publish_image_uploaded",
+      "name": "Publish image.uploaded",
+      "description": "Uploads a file from the allowed sample directory into an album; the gallery emits image.uploaded. Returns image_id.",
+      "tags": [
+        "svitlyna",
+        "images"
+      ],
+      "examples": [
+        "Завантаж зразок sunset.jpg в альбом Море",
+        "Upload harbor.jpg to album Port"
+      ],
+      "inputModes": [
+        "text/plain"
+      ],
+      "outputModes": [
+        "text/plain",
+        "application/json"
+      ]
+    },
+    {
+      "id": "publish_image_updated",
+      "name": "Publish image.updated",
+      "description": "Requests re-processing (a new thumbnail) of an existing READY image; the gallery emits image.updated. Returns image_id.",
+      "tags": [
+        "svitlyna",
+        "images"
+      ],
+      "examples": [
+        "Перероби мініатюру зображення 6f1c...",
+        "Reprocess image <uuid>"
+      ],
+      "inputModes": [
+        "text/plain"
+      ],
+      "outputModes": [
+        "text/plain",
+        "application/json"
+      ]
+    }
+  ]
+}
+$ GET http://localhost:9102/.well-known/agent-card.json
+{
+  "name": "Svitlyna consumer",
+  "description": "Reports how image processing ended. Delegates producing the event to the Svitlyna producer agent over A2A and waits for the result in its own RabbitMQ queue.",
+  "supportedInterfaces": [
+    {
+      "url": "http://localhost:9102",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "version": "0.1.0",
+  "capabilities": {
+    "streaming": true
+  },
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "process_and_report",
+      "name": "Produce an image event and report the processing result",
+      "description": "Asks the producer agent to upload a sample or to re-process an image, then waits for image.processed or a dead letter and reports status, size and processing instance.",
+      "tags": [
+        "svitlyna",
+        "images"
+      ],
+      "examples": [
+        "Завантаж зразок sunset.jpg в альбом Море і скажи, чим закінчилась обробка",
+        "Зроби повторну обробку зображення <uuid>"
+      ],
+      "inputModes": [
+        "text/plain"
+      ],
+      "outputModes": [
+        "text/plain",
+        "application/json"
+      ]
+    },
+    {
+      "id": "image_status",
+      "name": "Image status",
+      "description": "Reports the current state of an image by its id.",
+      "tags": [
+        "svitlyna",
+        "images"
+      ],
+      "examples": [
+        "Який статус зображення <uuid>?"
+      ],
+      "inputModes": [
+        "text/plain"
+      ],
+      "outputModes": [
+        "text/plain",
+        "application/json"
+      ]
+    }
+  ]
+}
+
+19:29:00.838 client -> consumer: Завантаж зразок sunset.jpg в альбом “A2A демо” і скажи, чим закінчилась обробка.
+19:29:00.939 task f762b138 TASK_STATE_SUBMITTED
+19:29:00.941 task f762b138 TASK_STATE_WORKING: consumer: deciding what to do
+19:29:01.929 task f762b138 TASK_STATE_WORKING: consumer: delegating to the producer agent: Завантаж зразок sunset.jpg в альбом “A2A демо”
+19:29:05.858 task f762b138 TASK_STATE_WORKING: consumer: producer task TASK_STATE_COMPLETED, image fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623
+19:29:06.567 task f762b138 TASK_STATE_WORKING: consumer: waiting for the result of fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623 in a2a-consumer.results
+19:29:09.851 artifact 'result':
+  text: Обробка зразка sunset.jpg завершилася успішно (outcome: processed). Ідентифікатор зображення: fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623, розмір: 1280x853 пікселів, опрацьовано екземпляром 9812435e67eb.
+  data: {"producer": {"album_id": "74266a02-7d89-49ac-9aa3-2b716cc3250d", "event": "image.uploaded", "skill": "publish_image_uploaded", "llm_tokens": 1468, "file_name": "sunset.jpg", "image_id": "fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623", "reply": "Зразок sunset.jpg успішно завантажено в альбом «A2A демо».", "llm_steps": 2, "status": "PENDING", "producer_task_id": "b0a9268f-fa2c-480e-ad61-5c5db9de511a", "state": "TASK_STATE_COMPLETED"}, "result": {"outcome": "processed", "event_id": "2dfe7070-24a4-4bd9-a721-89b2296e1a13", "image_id": "fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623", "width": 1280, "rotation": 0, "event_type": "image.processed", "received_at": "19:29:02", "processed_by": "9812435e67eb", "height": 853}, "llm_tokens": 3348, "llm_steps": 3}
+19:29:09.851 task f762b138 TASK_STATE_COMPLETED: Обробка зразка sunset.jpg завершилася успішно (outcome: processed). Ідентифікатор зображення: fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623, розмір: 1280x853 пікселів, опрацьовано екземпляром 9812435e67eb.
+
+19:29:09.851 client -> consumer: Зроби повторну обробку зображення fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623 і скажи, хто її виконав.
+19:29:09.921 task 5b3ae5c0 TASK_STATE_SUBMITTED
+19:29:09.921 task 5b3ae5c0 TASK_STATE_WORKING: consumer: deciding what to do
+19:29:10.872 task 5b3ae5c0 TASK_STATE_WORKING: consumer: delegating to the producer agent: Зроби повторну обробку зображення fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623
+19:29:14.965 task 5b3ae5c0 TASK_STATE_WORKING: consumer: producer task TASK_STATE_COMPLETED, image fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623
+19:29:15.786 task 5b3ae5c0 TASK_STATE_WORKING: consumer: waiting for the result of fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623 in a2a-consumer.results
+19:29:18.896 artifact 'result':
+  text: Зображення fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623 успішно оброблено з результатом «processed». Розмір зображення становить 1280x853 пікселів, а обробку виконав екземпляр з ідентифікатором 9812435e67eb.
+  data: {"producer": {"event": "image.updated", "skill": "publish_image_updated", "llm_tokens": 1516, "llm_steps": 2, "image_id": "fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623", "reply": "Я надіслав запит на повторну обробку зазначеного зображення.", "file_name": "sunset.jpg", "status": "PENDING", "producer_task_id": "59635421-510d-4e74-b227-6b88d8d006fd", "state": "TASK_STATE_COMPLETED"}, "result": {"outcome": "processed", "event_id": "c15519e4-9d6a-4b05-bc52-08b0345aa15c", "image_id": "fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623", "width": 1280, "rotation": 0, "event_type": "image.processed", "received_at": "19:29:12", "processed_by": "9812435e67eb", "height": 853}, "llm_tokens": 3411, "llm_steps": 3}
+19:29:18.896 task 5b3ae5c0 TASK_STATE_COMPLETED: Зображення fa6f1a48-cf68-4ba0-96b7-b7ba46e9b623 успішно оброблено з результатом «processed». Розмір зображення становить 1280x853 пікселів, а обробку виконав екземпляр з ідентифікатором 9812435e67eb.
+
+19:29:18.896 client -> consumer: Завантаж зразок broken.jpg в альбом “A2A демо” і повідом результат обробки.
+19:29:18.963 task d93d4570 TASK_STATE_SUBMITTED
+19:29:18.963 task d93d4570 TASK_STATE_WORKING: consumer: deciding what to do
+19:29:19.781 task d93d4570 TASK_STATE_WORKING: consumer: delegating to the producer agent: Завантаж зразок broken.jpg в альбом “A2A демо”
+19:29:26.637 task d93d4570 TASK_STATE_WORKING: consumer: producer task TASK_STATE_COMPLETED, image 4f4a6869-1cb8-443a-a6a3-0a0b46bdcd0b
+19:29:27.535 task d93d4570 TASK_STATE_WORKING: consumer: waiting for the result of 4f4a6869-1cb8-443a-a6a3-0a0b46bdcd0b in a2a-consumer.results
+19:29:30.731 artifact 'result':
+  text: Зразок `broken.jpg` було завантажено в альбом «A2A демо» (ID зображення: `4f4a6869-1cb8-443a-a6a3-0a0b46bdcd0b`), проте обробка завершилася невдачею з результатом «dead-lettered» (статус REJECTED) через причину: файл не вдалося обробити за 3 спроби (delivery_limit).
+  data: {"producer": {"album_id": "74266a02-7d89-49ac-9aa3-2b716cc3250d", "event": "image.uploaded", "skill": "publish_image_uploaded", "llm_tokens": 2295, "file_name": "broken.jpg", "image_id": "4f4a6869-1cb8-443a-a6a3-0a0b46bdcd0b", "reply": "Зразок `broken.jpg` успішно завантажено в альбом «A2A демо».", "llm_steps": 3, "status": "PENDING", "producer_task_id": "1b4da2e1-fb16-427d-8c57-a4b07700ab67", "state": "TASK_STATE_COMPLETED"}, "result": {"gallery_status": "REJECTED", "outcome": "dead-lettered", "reason": "delivery_limit", "event_id": "85aede99-61ad-455b-8cad-ee0dd952106f", "image_id": "4f4a6869-1cb8-443a-a6a3-0a0b46bdcd0b", "event_type": "image.uploaded", "reject_reason": "файл не вдалося обробити за 3 спроби, повідомлення в DLQ (delivery_limit)", "received_at": "19:29:26"}, "llm_tokens": 3350, "llm_steps": 3}
+19:29:30.732 task d93d4570 TASK_STATE_FAILED: Зразок `broken.jpg` було завантажено в альбом «A2A демо» (ID зображення: `4f4a6869-1cb8-443a-a6a3-0a0b46bdcd0b`), проте обробка завершилася невдачею з результатом «dead-lettered» (статус REJECTED) через причину: файл не вдалося обробити за 3 спроби (delivery_limit).
+
+19:29:30.732 client -> consumer: Замов мені піцу з ананасами на вечір.
+19:29:30.800 task 57f74ba2 TASK_STATE_SUBMITTED
+19:29:30.801 task 57f74ba2 TASK_STATE_WORKING: consumer: deciding what to do
+19:29:31.929 artifact 'result':
+  text: Я — споживацький агент фотогалереї «Світлина». Можу перевіряти статус обробки та інформацію про зображення в галереї, керувати завантаженням і повторною обробкою знімків через продьюсер-агента. На жаль, замовляти піцу я не вмію.
+  data: {"producer": null, "result": null, "llm_tokens": 810, "llm_steps": 1}
+19:29:31.930 task 57f74ba2 TASK_STATE_REJECTED: Я — споживацький агент фотогалереї «Світлина». Можу перевіряти статус обробки та інформацію про зображення в галереї, керувати завантаженням і повторною обробкою знімків через продьюсер-агента. На жаль, замовляти піцу я не вмію.

@@ -1,0 +1,139 @@
+// Gallery page: talks to the services only through the gateway (same origin).
+const API = {
+  gallery: "/api/gallery",
+  sharing: "/api/sharing",
+  thumbs: "/api/storage/objects/thumbs",
+};
+
+const state = { albums: [], current: null, pollTimer: null };
+const $ = (id) => document.getElementById(id);
+
+async function api(method, url, body) {
+  const opts = { method };
+  if (body instanceof FormData) opts.body = body;
+  else if (body !== undefined) {
+    opts.headers = { "Content-Type": "application/json" };
+    opts.body = JSON.stringify(body);
+  }
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error(`${r.status}: ${await r.text()}`);
+  return r.status === 204 ? null : r.json();
+}
+
+function say(text) {
+  $("message").textContent = text;
+}
+
+async function loadAlbums() {
+  state.albums = await api("GET", `${API.gallery}/albums`);
+  const list = $("albums");
+  list.replaceChildren();
+  for (const album of state.albums) {
+    const li = document.createElement("li");
+    li.textContent = album.title;
+    li.dataset.id = album.id;
+    li.classList.toggle("active", album.id === state.current?.id);
+    li.onclick = () => selectAlbum(album);
+    list.append(li);
+  }
+  if (!state.current && state.albums.length) selectAlbum(state.albums[0]);
+}
+
+function selectAlbum(album) {
+  state.current = album;
+  $("album-name").textContent = album.title;
+  $("upload-form").hidden = false;
+  for (const li of $("albums").children) li.classList.toggle("active", li.dataset.id === album.id);
+  say("");
+  loadImages();
+}
+
+async function loadImages() {
+  clearTimeout(state.pollTimer);
+  if (!state.current) return;
+  const images = await api("GET", `${API.gallery}/albums/${state.current.id}/images`);
+  const grid = $("grid");
+  // keep already shown share links when re-rendering
+  const links = Object.fromEntries([...grid.children].map((c) => [c.dataset.id, c.querySelector(".link").outerHTML]));
+  grid.replaceChildren(...images.map((img) => renderCard(img, links[img.id])));
+  // thumbnails are built asynchronously, so poll while something is pending
+  if (images.some((i) => i.status === "PENDING")) state.pollTimer = setTimeout(loadImages, 1500);
+}
+
+function renderCard(img, linkHtml) {
+  const card = $("card").content.firstElementChild.cloneNode(true);
+  card.dataset.id = img.id;
+  card.querySelector(".name").textContent = img.file_name;
+  const thumb = card.querySelector(".thumb");
+  if (img.status === "READY") {
+    const el = document.createElement("img");
+    el.src = `${API.thumbs}/${img.thumbnail_key}?v=${encodeURIComponent(img.updated_at)}`;
+    el.alt = img.file_name;
+    thumb.append(el);
+    card.querySelector(".meta").textContent = `${img.width}×${img.height}, ${Math.round(img.byte_size / 1024)} КБ, обробив ${img.processed_by}`;
+  } else {
+    thumb.textContent = "обробляється…";
+    card.querySelector(".meta").textContent = img.status;
+  }
+  if (linkHtml) card.querySelector(".link").outerHTML = linkHtml;
+  card.querySelector(".actions").onclick = (e) => onAction(e.target.dataset.action, img, card);
+  return card;
+}
+
+async function onAction(action, img, card) {
+  try {
+    if (action === "rotate") {
+      await api("PATCH", `${API.gallery}/images/${img.id}`, { rotation: (img.rotation + 90) % 360 });
+    } else if (action === "delete") {
+      await api("DELETE", `${API.gallery}/images/${img.id}`);
+    } else if (action === "share") {
+      const link = await api("POST", `${API.sharing}/links`, { image_id: img.id, ttl_hours: 24 });
+      const a = card.querySelector(".link");
+      a.href = link.url;
+      a.textContent = location.origin + link.url;
+      say(`Посилання діє до ${new Date(link.expires_at).toLocaleString("uk-UA")}`);
+      return;
+    } else return;
+    await loadImages();
+  } catch (err) {
+    say(`Помилка ${err.message}`);
+  }
+}
+
+$("album-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const album = await api("POST", `${API.gallery}/albums`, { title: $("album-title").value });
+  $("album-title").value = "";
+  state.current = album;
+  await loadAlbums();
+  selectAlbum(album);
+};
+
+$("upload-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const files = [...$("file").files];
+  if (!files.length) {
+    say("Спочатку оберіть файли");
+    return;
+  }
+  for (const file of files) {
+    const form = new FormData();
+    form.append("file", file);
+    try {
+      await api("POST", `${API.gallery}/albums/${state.current.id}/images`, form);
+    } catch (err) {
+      say(`${file.name}: ${err.message}`);
+    }
+  }
+  $("file").value = "";
+  $("file-label").textContent = "Обрати файли";
+  await loadImages();
+};
+
+// рідний напис поля вибору файлів залежить від мови браузера, тому показуємо власний
+$("file").onchange = () => {
+  const n = $("file").files.length;
+  $("file-label").textContent = n ? `Обрано файлів: ${n}` : "Обрати файли";
+};
+
+loadAlbums().catch((err) => say(`Помилка ${err.message}`));

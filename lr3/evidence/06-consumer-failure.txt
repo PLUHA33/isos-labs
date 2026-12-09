@@ -1,0 +1,50 @@
+$ python scripts/failure_demo.py --hold
+quota used before upload: 207880 B
+uploaded 128 B as image/jpeg -> PENDING, image b04d23a4-5e2e-40b1-aa3c-28d4008979d7
+quota used after upload:  208008 B
+original in storage: GET originals/b04d23a4-5e2e-40b1-aa3c-28d4008979d7.jpg -> 200
+
+$ docker compose stop gallery-service
+Container svitlyna-gallery-service-1 Stopping 
+ Container svitlyna-gallery-service-1 Stopped
+
+DLQ processing.image-events.dlq: ready 1, consumers 0
+message 131e6bb9-f47c-4ffe-93c9-31ff6148088a type image.uploaded, routing key processing.image-events
+  x-first-death-queue  processing.image-events
+  x-first-death-reason delivery_limit
+  x-death: queue processing.image-events, reason delivery_limit, count 1, routing keys ['image.uploaded']
+ status  | byte_size 
+---------+-----------
+ PENDING |       128
+(1 row)
+ used_bytes 
+------------
+     208008
+(1 row)
+
+$ docker compose start gallery-service
+Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-gallery-service-1 Starting 
+ Container svitlyna-gallery-service-1 Started
+gateway routes to gallery-service again after 10.2s
+
+status REJECTED after 18.1s: файл не вдалося обробити за 3 спроби, повідомлення в DLQ (delivery_limit)
+quota used after compensation: 207880 B
+original in storage: GET originals/b04d23a4-5e2e-40b1-aa3c-28d4008979d7.jpg -> 404
+saga b04d23a4-5e2e-40b1-aa3c-28d4008979d7: COMPENSATED
+  21:02:09.538 STARTED       [19bfcd0ebd1b] quota reserved 128 B (used 208008), image PENDING, outbox 131e6bb9-f47c-4ffe-93c9-31ff6148088a
+  21:02:18.125 COMPENSATING  [19bfcd0ebd1b] dead letter from processing.image-events, reason delivery_limit; image REJECTED, quota released 128 B (used 207880)
+  21:02:18.136 COMPENSATED   [19bfcd0ebd1b] original b04d23a4-5e2e-40b1-aa3c-28d4008979d7.jpg deleted from storage
+DLQ processing.image-events.dlq: ready 0, unacked 0
+$ docker compose logs --no-log-prefix processing-service gallery-service | grep -E 'attempt [0-9]|dead letter|compensat' | sort
+2026-11-30 21:02:09,560 WARNING [b3fe97b83d2e] svitlyna_common.events: processing.image-events: attempt 1/3 failed for 131e6bb9-f47c-4ffe-93c9-31ff6148088a: UnidentifiedImageError: cannot identify image file <_io.BytesIO object at 0x72a04f9c5670>
+2026-11-30 21:02:10,573 WARNING [b3fe97b83d2e] svitlyna_common.events: processing.image-events: attempt 2/3 failed for 131e6bb9-f47c-4ffe-93c9-31ff6148088a: UnidentifiedImageError: cannot identify image file <_io.BytesIO object at 0x72a04f1212b0>
+2026-11-30 21:02:11,583 WARNING [b3fe97b83d2e] svitlyna_common.events: processing.image-events: attempt 3/3 failed for 131e6bb9-f47c-4ffe-93c9-31ff6148088a: UnidentifiedImageError: cannot identify image file <_io.BytesIO object at 0x72a04f123a60>
+2026-11-30 21:02:18,108 INFO [19bfcd0ebd1b] gallery-service.saga: dead letter image.uploaded 131e6bb9-f47c-4ffe-93c9-31ff6148088a from processing.image-events, reason delivery_limit
+2026-11-30 21:02:18,123 WARNING [19bfcd0ebd1b] gallery-service.saga: saga b04d23a4-5e2e-40b1-aa3c-28d4008979d7 compensating: dead letter from processing.image-events, reason delivery_limit
+2026-11-30 21:02:18,139 INFO [19bfcd0ebd1b] gallery-service.saga: saga b04d23a4-5e2e-40b1-aa3c-28d4008979d7 compensated

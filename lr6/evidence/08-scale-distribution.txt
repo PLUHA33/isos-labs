@@ -1,0 +1,404 @@
+$ docker compose up -d --no-build --wait --scale gallery-service=3 --scale processing-service=3
+ Container svitlyna-minio-1 Running 
+ Container svitlyna-tempo-1 Running 
+ Container svitlyna-docker-events-proxy-1 Running 
+ Container svitlyna-alertmanager-1 Running 
+ Container svitlyna-web-1 Running 
+ Container svitlyna-loki-1 Running 
+ Container svitlyna-rabbitmq-1 Running 
+ Container svitlyna-consul-1 Running 
+ Container svitlyna-postgres-1 Running 
+ Container svitlyna-gitea-1 Running 
+ Container svitlyna-prometheus-1 Running 
+ Container svitlyna-processing-service-1 Running 
+ Container svitlyna-n8n-1 Running 
+ Container svitlyna-traefik-1 Running 
+ Container svitlyna-storage-service-1 Running 
+ Container svitlyna-sharing-service-1 Running 
+ Container svitlyna-gallery-service-1 Running 
+ Container svitlyna-keycloak-1 Running 
+ Container svitlyna-gallery-service-3 Creating 
+ Container svitlyna-grafana-1 Running 
+ Container svitlyna-alloy-1 Running 
+ Container svitlyna-processing-service-2 Creating 
+ Container svitlyna-processing-service-3 Creating 
+ Container svitlyna-gallery-service-2 Creating 
+ Container svitlyna-docker-events-1 Running 
+ Container svitlyna-processing-service-2 Created 
+ Container svitlyna-gallery-service-2 Created 
+ Container svitlyna-gallery-service-3 Created 
+ Container svitlyna-processing-service-3 Created 
+ Container svitlyna-docker-events-proxy-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-loki-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-minio-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-gitea-1 Waiting 
+ Container svitlyna-loki-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-loki-1 Waiting 
+ Container svitlyna-prometheus-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-minio-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-prometheus-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-processing-service-3 Starting 
+ Container svitlyna-loki-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-docker-events-proxy-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-loki-1 Healthy 
+ Container svitlyna-loki-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-gallery-service-3 Starting 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-gitea-1 Healthy 
+ Container svitlyna-processing-service-3 Started 
+ Container svitlyna-processing-service-2 Starting 
+ Container svitlyna-gallery-service-3 Started 
+ Container svitlyna-gallery-service-2 Starting 
+ Container svitlyna-processing-service-2 Started 
+ Container svitlyna-gallery-service-2 Started 
+ Container svitlyna-web-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-gallery-service-3 Waiting 
+ Container svitlyna-gallery-service-2 Waiting 
+ Container svitlyna-gallery-service-1 Waiting 
+ Container svitlyna-docker-events-1 Waiting 
+ Container svitlyna-prometheus-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-processing-service-3 Waiting 
+ Container svitlyna-processing-service-2 Waiting 
+ Container svitlyna-processing-service-1 Waiting 
+ Container svitlyna-traefik-1 Waiting 
+ Container svitlyna-sharing-service-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-minio-1 Waiting 
+ Container svitlyna-alloy-1 Waiting 
+ Container svitlyna-keycloak-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-n8n-1 Waiting 
+ Container svitlyna-storage-service-1 Waiting 
+ Container svitlyna-alertmanager-1 Waiting 
+ Container svitlyna-loki-1 Waiting 
+ Container svitlyna-gitea-1 Waiting 
+ Container svitlyna-docker-events-proxy-1 Waiting 
+ Container svitlyna-grafana-1 Waiting 
+ Container svitlyna-minio-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-grafana-1 Healthy 
+ Container svitlyna-storage-service-1 Healthy 
+ Container svitlyna-gitea-1 Healthy 
+ Container svitlyna-web-1 Healthy 
+ Container svitlyna-docker-events-proxy-1 Healthy 
+ Container svitlyna-traefik-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-prometheus-1 Healthy 
+ Container svitlyna-keycloak-1 Healthy 
+ Container svitlyna-loki-1 Healthy 
+ Container svitlyna-alloy-1 Healthy 
+ Container svitlyna-alertmanager-1 Healthy 
+ Container svitlyna-sharing-service-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-docker-events-1 Healthy 
+ Container svitlyna-n8n-1 Healthy 
+ Container svitlyna-processing-service-3 Healthy 
+ Container svitlyna-processing-service-2 Healthy 
+ Container svitlyna-processing-service-1 Healthy 
+ Container svitlyna-gallery-service-3 Healthy 
+ Container svitlyna-gallery-service-2 Healthy 
+ Container svitlyna-gallery-service-1 Healthy 
+$ docker compose ps gallery-service processing-service --format 'table {{.Name}}\t{{.Status}}'
+NAME                            STATUS
+svitlyna-gallery-service-1      Up 10 minutes (healthy)
+svitlyna-gallery-service-2      Up 6 seconds (healthy)
+svitlyna-gallery-service-3      Up 6 seconds (healthy)
+svitlyna-processing-service-1   Up 10 minutes (healthy)
+svitlyna-processing-service-2   Up 6 seconds (healthy)
+svitlyna-processing-service-3   Up 6 seconds (healthy)
+$ python scripts/load.py 150 4
+2026-12-08T23:50:30+0200 load start: 150 s, 4 workers, users alice and bob
+2026-12-08T23:53:00+0200 load end: 38790 requests in 150 s (258.5 req/s on the client)
+  bad_ttl        422    870
+  broken_file    202    18
+  list_albums    200    7603
+  list_images    200    6773
+  missing_image  404    2473
+  no_token       401    1620
+  open_link      200    2992
+  open_link      201    1
+  quota          200    2593
+  read_image     200    5806
+  share          201    1251
+  thumbnail      200    5078
+  upload         202    866
+  wrong_type     415    846
+cleanup: DELETE of 890 uploaded images -> {204: 890}
+$ python scripts/promql.py distribution 2m
+Prometheus http://localhost:9090, 2026-12-08T23:53:07+0200
+live instances / registered in Consul:
+  service:svitlyna_instances:up
+    service=gallery-service                                    3.00
+    service=processing-service                                 3.00
+    service=sharing-service                                    1.00
+    service=storage-service                                    1.00
+  service:svitlyna_instances:registered
+    service=gallery-service                                    3.00
+    service=processing-service                                 3.00
+    service=sharing-service                                    1.00
+    service=storage-service                                    1.00
+
+requests per instance in the last 2m:
+  sum by (service, instance) (increase(svitlyna_http_request_duration_seconds_count[2m]))
+    service=gallery-service instance=51130236e6a2              9255.69
+    service=gallery-service instance=88d84f7261da              9735.80
+    service=gallery-service instance=d62174055410              9564.52
+    service=sharing-service instance=a3a78347f9f9              3841.27
+    service=storage-service instance=1e60b4ba0cbb              9720.44
+
+messages handled per consumer instance in the last 2m:
+  sum by (service, instance, queue) (increase(svitlyna_messages_total{result="ok"}[2m]))
+    service=gallery-service instance=51130236e6a2 queue=gallery.image-results 210.56
+    service=gallery-service instance=51130236e6a2 queue=processing.image-events.dlq 4.36
+    service=gallery-service instance=88d84f7261da queue=gallery.image-results 220.38
+    service=gallery-service instance=88d84f7261da queue=processing.image-events.dlq 5.45
+    service=gallery-service instance=d62174055410 queue=gallery.image-results 209.47
+    service=gallery-service instance=d62174055410 queue=processing.image-events.dlq 4.36
+    service=processing-service instance=89dbb91fb9ed queue=processing.image-events 520.39
+    service=processing-service instance=d49806eb65d0 queue=processing.image-events 307.65
+    service=processing-service instance=db595092cc96 queue=processing.image-events 449.48
+    service=sharing-service instance=a3a78347f9f9 queue=sharing.image-deleted 0.00
+
+outbox rows published per instance in the last 2m:
+  sum by (service, instance) (increase(svitlyna_outbox_published_total[2m]))
+    service=gallery-service instance=51130236e6a2              528.02
+    service=gallery-service instance=88d84f7261da              212.74
+    service=gallery-service instance=d62174055410              544.39
+    service=processing-service instance=89dbb91fb9ed           200.74
+    service=processing-service instance=d49806eb65d0           214.92
+    service=processing-service instance=db595092cc96           226.92
+    service=sharing-service instance=a3a78347f9f9              0.00
+    service=storage-service instance=1e60b4ba0cbb              0.00
+$ python scripts/promql.py
+Prometheus http://localhost:9090, 2026-12-08T23:53:07+0200
+coordinator (Traefik, entrypoint web), window 1m:
+  gateway:traefik_latency_seconds:p50
+    value                                                      8.3 ms
+  gateway:traefik_latency_seconds:p95
+    value                                                      45.2 ms
+  gateway:traefik_latency_seconds:p99
+    value                                                      98.2 ms
+  gateway:traefik_requests:rate1m
+    value                                                      232.33
+  gateway:traefik_errors:ratio_rate1m
+    value                                                      0.00 %
+  gateway:traefik_client_errors:ratio_rate1m
+    value                                                      15.01 %
+
+shards by service, window 1m:
+  service:svitlyna_http_latency_seconds:p50
+    service=gallery-service                                    5.8 ms
+    service=sharing-service                                    19.6 ms
+    service=storage-service                                    3.1 ms
+  service:svitlyna_http_latency_seconds:p95
+    service=gallery-service                                    24.5 ms
+    service=sharing-service                                    93.3 ms
+    service=storage-service                                    9.9 ms
+  service:svitlyna_http_latency_seconds:p99
+    service=gallery-service                                    65.6 ms
+    service=sharing-service                                    141.6 ms
+    service=storage-service                                    65.8 ms
+  service:svitlyna_http_requests:rate1m
+    service=gallery-service                                    227.47
+    service=sharing-service                                    30.38
+    service=storage-service                                    65.44
+  service:svitlyna_http_errors:ratio_rate1m
+    service=gallery-service                                    0.00 %
+    service=sharing-service                                    0.00 %
+    service=storage-service                                    0.00 %
+  service:svitlyna_http_client_errors:ratio_rate1m
+    service=gallery-service                                    12.99 %
+    service=sharing-service                                    16.72 %
+    service=storage-service                                    0.00 %
+
+shards by instance, window 1m:
+  service_instance:svitlyna_http_latency_seconds:p99
+    service=gallery-service instance=51130236e6a2              65.3 ms
+    service=gallery-service instance=88d84f7261da              62.9 ms
+    service=gallery-service instance=d62174055410              69.4 ms
+    service=sharing-service instance=a3a78347f9f9              141.6 ms
+    service=storage-service instance=1e60b4ba0cbb              65.8 ms
+  service_instance:svitlyna_http_requests:rate1m
+    service=gallery-service instance=51130236e6a2              75.91
+    service=gallery-service instance=88d84f7261da              75.62
+    service=gallery-service instance=d62174055410              75.94
+    service=sharing-service instance=a3a78347f9f9              30.38
+    service=storage-service instance=1e60b4ba0cbb              65.44
+  service_instance:svitlyna_http_errors:ratio_rate1m
+    service=gallery-service instance=51130236e6a2              0.00 %
+    service=gallery-service instance=88d84f7261da              0.00 %
+    service=gallery-service instance=d62174055410              0.00 %
+    service=sharing-service instance=a3a78347f9f9              0.00 %
+    service=storage-service instance=1e60b4ba0cbb              0.00 %
+$ docker compose up -d --no-build --wait --scale gallery-service=1 --scale processing-service=1
+ Container svitlyna-alertmanager-1 Running 
+ Container svitlyna-minio-1 Running 
+ Container svitlyna-gitea-1 Running 
+ Container svitlyna-web-1 Running 
+ Container svitlyna-tempo-1 Running 
+ Container svitlyna-prometheus-1 Running 
+ Container svitlyna-consul-1 Running 
+ Container svitlyna-docker-events-proxy-1 Running 
+ Container svitlyna-rabbitmq-1 Running 
+ Container svitlyna-postgres-1 Running 
+ Container svitlyna-loki-1 Running 
+ Container svitlyna-traefik-1 Running 
+ Container svitlyna-docker-events-1 Running 
+ Container svitlyna-keycloak-1 Running 
+ Container svitlyna-alloy-1 Running 
+ Container svitlyna-n8n-1 Running 
+ Container svitlyna-processing-service-1 Running 
+ Container svitlyna-gallery-service-1 Running 
+ Container svitlyna-sharing-service-1 Running 
+ Container svitlyna-grafana-1 Running 
+ Container svitlyna-storage-service-1 Running 
+ Container svitlyna-processing-service-3 Stopping 
+ Container svitlyna-processing-service-2 Stopping 
+ Container svitlyna-gallery-service-2 Stopping 
+ Container svitlyna-gallery-service-3 Stopping 
+ Container svitlyna-processing-service-2 Stopped 
+ Container svitlyna-processing-service-2 Removing 
+ Container svitlyna-processing-service-2 Removed 
+ Container svitlyna-processing-service-3 Stopped 
+ Container svitlyna-processing-service-3 Removing 
+ Container svitlyna-processing-service-3 Removed 
+ Container svitlyna-gallery-service-2 Stopped 
+ Container svitlyna-gallery-service-2 Removing 
+ Container svitlyna-gallery-service-2 Removed 
+ Container svitlyna-gallery-service-3 Stopped 
+ Container svitlyna-gallery-service-3 Removing 
+ Container svitlyna-gallery-service-3 Removed 
+ Container svitlyna-loki-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-prometheus-1 Waiting 
+ Container svitlyna-loki-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-docker-events-proxy-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-loki-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-gitea-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-minio-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-gitea-1 Healthy 
+ Container svitlyna-docker-events-proxy-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-minio-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-loki-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-loki-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-loki-1 Healthy 
+ Container svitlyna-prometheus-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-gallery-service-1 Waiting 
+ Container svitlyna-grafana-1 Waiting 
+ Container svitlyna-tempo-1 Waiting 
+ Container svitlyna-n8n-1 Waiting 
+ Container svitlyna-minio-1 Waiting 
+ Container svitlyna-gitea-1 Waiting 
+ Container svitlyna-alloy-1 Waiting 
+ Container svitlyna-loki-1 Waiting 
+ Container svitlyna-processing-service-1 Waiting 
+ Container svitlyna-docker-events-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-alertmanager-1 Waiting 
+ Container svitlyna-sharing-service-1 Waiting 
+ Container svitlyna-traefik-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-keycloak-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-docker-events-proxy-1 Waiting 
+ Container svitlyna-prometheus-1 Waiting 
+ Container svitlyna-storage-service-1 Waiting 
+ Container svitlyna-web-1 Waiting 
+ Container svitlyna-alertmanager-1 Healthy 
+ Container svitlyna-web-1 Healthy 
+ Container svitlyna-gallery-service-1 Healthy 
+ Container svitlyna-docker-events-proxy-1 Healthy 
+ Container svitlyna-minio-1 Healthy 
+ Container svitlyna-sharing-service-1 Healthy 
+ Container svitlyna-docker-events-1 Healthy 
+ Container svitlyna-processing-service-1 Healthy 
+ Container svitlyna-prometheus-1 Healthy 
+ Container svitlyna-loki-1 Healthy 
+ Container svitlyna-keycloak-1 Healthy 
+ Container svitlyna-gitea-1 Healthy 
+ Container svitlyna-grafana-1 Healthy 
+ Container svitlyna-n8n-1 Healthy 
+ Container svitlyna-traefik-1 Healthy 
+ Container svitlyna-alloy-1 Healthy 
+ Container svitlyna-tempo-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-storage-service-1 Healthy 

@@ -1,0 +1,18 @@
+{
+  "service": {
+    "id": "web",
+    "name": "web",
+    "address": "web",
+    "port": 8080,
+    "tags": [
+      "traefik.enable=true",
+      "traefik.http.routers.web.rule=PathPrefix(`/`)",
+      "traefik.http.routers.web.priority=1"
+    ],
+    "check": {
+      "http": "http://web:8080/",
+      "interval": "10s",
+      "timeout": "2s"
+    }
+  }
+}

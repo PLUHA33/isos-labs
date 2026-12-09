@@ -1,0 +1,357 @@
+{
+  "realm": "svitlyna",
+  "displayName": "Світлина",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "resetPasswordAllowed": false,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["uk", "en"],
+  "defaultLocale": "uk",
+  "defaultDefaultClientScopes": ["basic", "profile"],
+  "defaultOptionalClientScopes": [],
+  "clientScopes": [
+    {
+      "name": "basic",
+      "description": "OpenID Connect scope for add all basic claims to the token",
+      "protocol": "openid-connect",
+      "attributes": {"include.in.token.scope": "false", "display.on.consent.screen": "false"},
+      "protocolMappers": [
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-sub-mapper",
+          "config": {"access.token.claim": "true", "introspection.token.claim": "true"}
+        },
+        {
+          "name": "auth_time",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usersessionmodel-note-mapper",
+          "config": {
+            "user.session.note": "AUTH_TIME", "claim.name": "auth_time", "jsonType.label": "long",
+            "id.token.claim": "true", "access.token.claim": "true", "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile",
+      "description": "Username and name of the user",
+      "protocol": "openid-connect",
+      "attributes": {"include.in.token.scope": "true", "display.on.consent.screen": "true"},
+      "protocolMappers": [
+        {
+          "name": "username",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "username", "claim.name": "preferred_username", "jsonType.label": "String",
+            "id.token.claim": "true", "access.token.claim": "true", "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "full name",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-full-name-mapper",
+          "config": {"id.token.claim": "true", "access.token.claim": "false", "userinfo.token.claim": "true"}
+        }
+      ]
+    },
+    {
+      "name": "gallery:read",
+      "description": "Read own albums, images, upload sagas and quota (gallery-service)",
+      "protocol": "openid-connect",
+      "attributes": {"include.in.token.scope": "true", "display.on.consent.screen": "true"},
+      "protocolMappers": [
+        {
+          "name": "audience gallery-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {"included.custom.audience": "gallery-service", "access.token.claim": "true",
+                     "id.token.claim": "false", "introspection.token.claim": "true"}
+        }
+      ]
+    },
+    {
+      "name": "gallery:write",
+      "description": "Create albums, upload, rotate, rename and reprocess own images (gallery-service)",
+      "protocol": "openid-connect",
+      "attributes": {"include.in.token.scope": "true", "display.on.consent.screen": "true"},
+      "protocolMappers": [
+        {
+          "name": "audience gallery-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {"included.custom.audience": "gallery-service", "access.token.claim": "true",
+                     "id.token.claim": "false", "introspection.token.claim": "true"}
+        }
+      ]
+    },
+    {
+      "name": "gallery:delete",
+      "description": "Delete own images (gallery-service)",
+      "protocol": "openid-connect",
+      "attributes": {"include.in.token.scope": "true", "display.on.consent.screen": "true"},
+      "protocolMappers": [
+        {
+          "name": "audience gallery-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {"included.custom.audience": "gallery-service", "access.token.claim": "true",
+                     "id.token.claim": "false", "introspection.token.claim": "true"}
+        }
+      ]
+    },
+    {
+      "name": "gallery:read-any",
+      "description": "Read owner, status and content of any image by id; for sharing-service, which checks access itself",
+      "protocol": "openid-connect",
+      "attributes": {"include.in.token.scope": "true", "display.on.consent.screen": "false"},
+      "protocolMappers": [
+        {
+          "name": "audience gallery-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {"included.custom.audience": "gallery-service", "access.token.claim": "true",
+                     "id.token.claim": "false", "introspection.token.claim": "true"}
+        }
+      ]
+    },
+    {
+      "name": "storage:read",
+      "description": "Read binary objects (storage-service)",
+      "protocol": "openid-connect",
+      "attributes": {"include.in.token.scope": "true", "display.on.consent.screen": "false"},
+      "protocolMappers": [
+        {
+          "name": "audience storage-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {"included.custom.audience": "storage-service", "access.token.claim": "true",
+                     "id.token.claim": "false", "introspection.token.claim": "true"}
+        }
+      ]
+    },
+    {
+      "name": "storage:write",
+      "description": "Store and delete binary objects (storage-service)",
+      "protocol": "openid-connect",
+      "attributes": {"include.in.token.scope": "true", "display.on.consent.screen": "false"},
+      "protocolMappers": [
+        {
+          "name": "audience storage-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {"included.custom.audience": "storage-service", "access.token.claim": "true",
+                     "id.token.claim": "false", "introspection.token.claim": "true"}
+        }
+      ]
+    },
+    {
+      "name": "share:manage",
+      "description": "Create, list and revoke public links to own images (sharing-service)",
+      "protocol": "openid-connect",
+      "attributes": {"include.in.token.scope": "true", "display.on.consent.screen": "true"},
+      "protocolMappers": [
+        {
+          "name": "audience sharing-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {"included.custom.audience": "sharing-service", "access.token.claim": "true",
+                     "id.token.claim": "false", "introspection.token.claim": "true"}
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "svitlyna-web",
+      "name": "Світлина, сторінка галереї",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "consentRequired": false,
+      "fullScopeAllowed": false,
+      "rootUrl": "http://localhost:8080",
+      "baseUrl": "/",
+      "redirectUris": ["http://localhost:8080/"],
+      "webOrigins": ["http://localhost:8080"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8080/"
+      },
+      "defaultClientScopes": ["basic", "profile"],
+      "optionalClientScopes": ["gallery:read", "gallery:write", "gallery:delete", "share:manage"]
+    },
+    {
+      "clientId": "svc-gallery",
+      "name": "gallery-service as a client of storage-service",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${SVC_GALLERY_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "storage:read", "storage:write"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "svc-processing",
+      "name": "processing-service as a client of storage-service",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${SVC_PROCESSING_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "storage:read", "storage:write"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "svc-sharing",
+      "name": "sharing-service as a client of gallery-service",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${SVC_SHARING_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "gallery:read-any"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "svc-mcp",
+      "name": "MCP server: REST client of the API, no deletion",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${SVC_MCP_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "gallery:read", "gallery:write", "share:manage"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "svc-agents",
+      "name": "A2A agents: upload and reprocess images",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${SVC_AGENTS_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "gallery:read", "gallery:write"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "svc-assistant",
+      "name": "LLM assistant CLI and host-side AI scripts",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${SVC_ASSISTANT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "gallery:read", "gallery:write", "gallery:delete", "share:manage"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "svc-inspect",
+      "name": "Test scripts: read-only check of stored objects",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${SVC_INSPECT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "storage:read"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "test-short-lived",
+      "name": "Test client: access token lives 10 s (expired-token check)",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${TEST_SHORT_LIVED_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "attributes": {"access.token.lifespan": "10"},
+      "defaultClientScopes": ["basic", "gallery:read"],
+      "optionalClientScopes": []
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "email": "alice@svitlyna.test",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Test",
+      "credentials": [{"type": "password", "value": "${TEST_USER_PASSWORD}", "temporary": false}]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "email": "bob@svitlyna.test",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Test",
+      "credentials": [{"type": "password", "value": "${TEST_USER2_PASSWORD}", "temporary": false}]
+    }
+  ],
+  "identityProviders": [
+    {
+      "alias": "github",
+      "displayName": "GitHub",
+      "providerId": "github",
+      "enabled": true,
+      "trustEmail": false,
+      "storeToken": false,
+      "addReadTokenRoleOnCreate": false,
+      "linkOnly": false,
+      "hideOnLogin": false,
+      "firstBrokerLoginFlowAlias": "first broker login",
+      "config": {
+        "clientId": "${GITHUB_CLIENT_ID:not-configured}",
+        "clientSecret": "${GITHUB_CLIENT_SECRET:not-configured}",
+        "syncMode": "IMPORT",
+        "defaultScope": "user:email"
+      }
+    }
+  ]
+}

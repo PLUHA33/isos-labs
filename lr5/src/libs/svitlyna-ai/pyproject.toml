@@ -1,0 +1,17 @@
+[project]
+name = "svitlyna-ai"
+version = "0.1.0"
+description = "REST client of the Svitlyna API, tools, guardrails and the Gemini tool-calling loop"
+requires-python = "==3.12.*"
+dependencies = [
+    "httpx>=0.28",
+    "pydantic>=2.10",
+    "google-genai>=3.7",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/svitlyna_ai"]

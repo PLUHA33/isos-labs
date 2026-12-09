@@ -1,0 +1,38 @@
+$ docker compose ps --format 'table {{.Service}}\t{{.Status}}'
+SERVICE              STATUS
+consul               Up 37 seconds (healthy)
+gallery-service      Up 26 seconds (healthy)
+keycloak             Up 31 seconds (healthy)
+minio                Up 37 seconds (healthy)
+postgres             Up 37 seconds (healthy)
+processing-service   Up 26 seconds (healthy)
+rabbitmq             Up 37 seconds (healthy)
+sharing-service      Up 26 seconds (healthy)
+storage-service      Up 26 seconds (healthy)
+traefik              Up 31 seconds (healthy)
+web                  Up 37 seconds (healthy)
+$ docker compose logs keycloak | grep -E 'Importing|imported|Import finished|started in'
+keycloak-1  | 2026-12-07 20:47:09,974 INFO  [org.keycloak.exportimport.dir.DirImportProvider] (main) Importing from directory /opt/keycloak/bin/../data/import
+keycloak-1  | 2026-12-07 20:47:12,219 INFO  [org.keycloak.exportimport.util.ImportUtils] (main) Realm 'svitlyna' imported
+keycloak-1  | 2026-12-07 20:47:13,045 INFO  [org.keycloak.exportimport.util.ImportUtils] (main) Realm 'other' imported
+keycloak-1  | 2026-12-07 20:47:13,046 INFO  [org.keycloak.services] (main) KC-SERVICES0032: Import finished successfully
+keycloak-1  | 2026-12-07 20:47:13,342 INFO  [io.quarkus] (main) Keycloak 26.8.2 on JVM (powered by Quarkus 3.40.1.1) started in 14.120s. Listening on: http://0.0.0.0:8080. Management interface listening on http://0.0.0.0:9000.
+$ python scripts/smoke.py
+signed in as alice (sub 42345fd4-ce96-471b-8016-b16606a6435f), scope 'openid gallery:read gallery:write profile gallery:delete share:manage'
+album created: 3e898b7e-2b5e-49ac-a0fc-e8f3327280f8
+uploaded 104961 bytes, image 1e50936d-d6c3-45f6-9df6-d3aaef902f2d status PENDING
+status READY after 0.5s, 800x600, processed by 2f1309cd48d8
+saga COMPLETED: STARTED -> COMPLETED
+quota used 0 -> 104961 B
+thumbnail through gallery-service: 5763 bytes, image/jpeg
+public link /s/7fj1Y7SGPfw-Gow9X2G2WQ opened without a token: 200, identical to original
+broken file: REJECTED after 3.6s (файл не вдалося обробити за 3 спроби, повідомлення в DLQ (delivery_limit)), saga STARTED -> COMPENSATING -> COMPENSATED, original removed
+quota used after compensation: 104961 B
+negative checks:
+  no token, GET /api/gallery/albums: 401  WWW-Authenticate: Bearer realm="svitlyna"
+  user token on storage-service (aud): 401  WWW-Authenticate: Bearer realm="svitlyna", error="invalid_token", error_description="token is not issued for storage-service"
+  only gallery:read, POST /api/gallery/albums: 403  WWW-Authenticate: Bearer realm="svitlyna", error="insufficient_scope", error_description="scope gallery:write is required", scope="gallery:write"
+  bob reads the image of alice: 404
+  svc-processing creates a public link: 401  WWW-Authenticate: Bearer realm="svitlyna", error="invalid_token", error_description="token is not issued for sharing-service"
+after delete the link returns 410, quota used 0 B
+SMOKE OK in 6.9s

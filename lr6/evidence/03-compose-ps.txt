@@ -1,0 +1,23 @@
+$ docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+SERVICE               IMAGE                                      STATUS                    PORTS
+alertmanager          prom/alertmanager:v0.35.1                  Up 46 seconds (healthy)   0.0.0.0:9093->9093/tcp, [::]:9093->9093/tcp
+alloy                 grafana/alloy:v1.22.0                      Up 15 seconds (healthy)   
+consul                hashicorp/consul:1.21                      Up 46 seconds (healthy)   0.0.0.0:8500->8500/tcp, [::]:8500->8500/tcp
+docker-events         docker:29.10.1-cli                         Up 35 seconds (healthy)   
+docker-events-proxy   tecnativa/docker-socket-proxy:v0.5.0       Up 46 seconds (healthy)   2375/tcp
+gallery-service       svitlyna-gallery-service                   Up 34 seconds (healthy)   8000/tcp
+gitea                 gitea/gitea:28.4.0                         Up 46 seconds (healthy)   0.0.0.0:3001->3000/tcp, [::]:3001->3000/tcp
+grafana               grafana/grafana:13.2.7                     Up 15 seconds (healthy)   0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+keycloak              quay.io/keycloak/keycloak:26.8.2           Up 40 seconds (healthy)   0.0.0.0:8180->8080/tcp, [::]:8180->8080/tcp
+loki                  svitlyna-loki                              Up 46 seconds (healthy)   3100/tcp
+minio                 pgsty/minio:RELEASE.2026-08-04T00-00-00Z   Up 46 seconds (healthy)   0.0.0.0:9001->9001/tcp, [::]:9001->9001/tcp
+n8n                   n8nio/n8n:2.50.8                           Up 15 seconds (healthy)   0.0.0.0:5678->5678/tcp, [::]:5678->5678/tcp
+postgres              postgres:17-alpine                         Up 46 seconds (healthy)   5432/tcp
+processing-service    svitlyna-processing-service                Up 34 seconds (healthy)   8000/tcp
+prometheus            prom/prometheus:v3.16.0                    Up 46 seconds (healthy)   0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+rabbitmq              rabbitmq:4.1-management-alpine             Up 46 seconds (healthy)   0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
+sharing-service       svitlyna-sharing-service                   Up 34 seconds (healthy)   8000/tcp
+storage-service       svitlyna-storage-service                   Up 34 seconds (healthy)   8000/tcp
+tempo                 svitlyna-tempo                             Up 46 seconds (healthy)   
+traefik               traefik:v3.8.1                             Up 35 seconds (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp, 0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp
+web                   svitlyna-web                               Up 46 seconds (healthy)   8080/tcp

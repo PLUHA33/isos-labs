@@ -1,0 +1,10 @@
+$ curl -s localhost:8081/api/http/routers  (name | rule | service)
+gallery@consulcatalog | PathPrefix(`/api/gallery`) | gallery-service
+sharing@consulcatalog | PathPrefix(`/api/sharing`) || PathPrefix(`/s/`) | sharing-service
+storage@consulcatalog | PathPrefix(`/api/storage/objects`) && Method(`GET`) | storage-service
+web@consulcatalog | PathPrefix(`/`) | web
+$ curl -s localhost:8081/api/http/services  (servers)
+gallery-service@consulcatalog {'http://172.18.0.10:8000': 'UP'}
+sharing-service@consulcatalog {'http://172.18.0.11:8000': 'UP'}
+storage-service@consulcatalog {'http://172.18.0.8:8000': 'UP'}
+web@consulcatalog {'http://web:8080': 'UP'}

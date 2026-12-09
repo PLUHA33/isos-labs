@@ -1,0 +1,34 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.4 system-ui, sans-serif; color: #222; background: #f4f4f2; }
+header { display: flex; align-items: baseline; gap: 12px; padding: 12px 24px; background: #2f3e46; color: #fff; }
+header h1 { margin: 0; font-size: 22px; }
+.hint { opacity: .7; }
+main { display: flex; gap: 24px; padding: 20px 24px; }
+aside { width: 230px; flex-shrink: 0; }
+section { flex: 1; }
+h2 { margin: 0 0 10px; font-size: 17px; }
+ul { list-style: none; padding: 0; margin: 0 0 12px; }
+li { padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+li:hover { background: #e3e6e3; }
+li.active { background: #52796f; color: #fff; }
+form { display: flex; gap: 6px; flex-wrap: wrap; }
+input[type=text], input:not([type]) { flex: 1; min-width: 0; padding: 5px 8px; border: 1px solid #bbb; border-radius: 4px; }
+button { padding: 5px 10px; border: 1px solid #52796f; border-radius: 4px; background: #fff; color: #2f3e46; cursor: pointer; }
+button:hover { background: #e3ece8; }
+#upload-form { display: flex; align-items: center; gap: 8px; }
+#upload-form[hidden] { display: none; }
+.file-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file-pick span { display: inline-block; padding: 5px 10px; border: 1px dashed #52796f; border-radius: 4px; background: #fff; cursor: pointer; }
+.file-pick span:hover { background: #e3ece8; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 8px; }
+.message { min-height: 1.4em; margin: 0 0 8px; color: #6b705c; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.card { margin: 0; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.thumb { height: 170px; display: flex; align-items: center; justify-content: center; background: #e9ecea; color: #777; font-size: 13px; }
+.thumb img { max-width: 100%; max-height: 100%; }
+figcaption { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 10px; font-size: 13px; }
+.name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta { color: #666; }
+.actions { display: flex; gap: 4px; }
+.actions button { padding: 2px 8px; font-size: 13px; }
+.link { word-break: break-all; font-size: 12px; }

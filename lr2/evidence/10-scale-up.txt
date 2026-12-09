@@ -1,0 +1,71 @@
+$ docker compose up -d --scale sharing-service=2 --scale gallery-service=3 --scale storage-service=2 --scale processing-service=3
+ Container svitlyna-minio-1 Running 
+ Container svitlyna-consul-1 Running 
+ Container svitlyna-rabbitmq-1 Running 
+ Container svitlyna-postgres-1 Running 
+ Container svitlyna-processing-service-1 Running 
+ Container svitlyna-traefik-1 Running 
+ Container svitlyna-storage-service-1 Running 
+ Container svitlyna-web-1 Running 
+ Container svitlyna-sharing-service-1 Running 
+ Container svitlyna-sharing-service-2 Creating 
+ Container svitlyna-processing-service-3 Creating 
+ Container svitlyna-processing-service-2 Creating 
+ Container svitlyna-storage-service-2 Creating 
+ Container svitlyna-gallery-service-1 Running 
+ Container svitlyna-gallery-service-3 Creating 
+ Container svitlyna-gallery-service-2 Creating 
+ Container svitlyna-gallery-service-2 Created 
+ Container svitlyna-processing-service-3 Created 
+ Container svitlyna-gallery-service-3 Created 
+ Container svitlyna-storage-service-2 Created 
+ Container svitlyna-sharing-service-2 Created 
+ Container svitlyna-processing-service-2 Created 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-minio-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-minio-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-storage-service-2 Starting 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-processing-service-2 Starting 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-sharing-service-2 Starting 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-gallery-service-3 Starting 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-processing-service-2 Started 
+ Container svitlyna-processing-service-3 Starting 
+ Container svitlyna-gallery-service-3 Started 
+ Container svitlyna-gallery-service-2 Starting 
+ Container svitlyna-storage-service-2 Started 
+ Container svitlyna-sharing-service-2 Started 
+ Container svitlyna-processing-service-3 Started 
+ Container svitlyna-gallery-service-2 Started 
+$ docker compose ps --format 'table {{.Name}}\t{{.Status}}' gallery-service sharing-service storage-service processing-service
+NAME                            STATUS
+svitlyna-gallery-service-1      Up 43 seconds (healthy)
+svitlyna-gallery-service-2      Up 15 seconds (healthy)
+svitlyna-gallery-service-3      Up 15 seconds (healthy)
+svitlyna-processing-service-1   Up 43 seconds (healthy)
+svitlyna-processing-service-2   Up 15 seconds (healthy)
+svitlyna-processing-service-3   Up 15 seconds (healthy)
+svitlyna-sharing-service-1      Up 43 seconds (healthy)
+svitlyna-sharing-service-2      Up 15 seconds (healthy)
+svitlyna-storage-service-1      Up 43 seconds (healthy)
+svitlyna-storage-service-2      Up 15 seconds (healthy)

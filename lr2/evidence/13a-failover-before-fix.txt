@@ -1,0 +1,28 @@
+$ docker kill svitlyna-storage-service-2   (SIGKILL: no deregistration)
+svitlyna-storage-service-2
+$ 10 x curl -s -o /dev/null -w "%{http_code} " "localhost:8080/api/sharing/demo/chain?text=x"
+200 500 200 200 200 200 200 200 200 200 
+--- Consul health of storage-service (22:17:40)
+  storage-service-458e8275a109 critical Get "http://172.18.0.12:8000/health": context deadline exceeded (Clien
+  storage-service-7614a759ae61 passing HTTP GET http://172.18.0.9:8000/health: 200 OK Output: {"status":"ok"}
+--- Consul health of storage-service (22:17:50)
+  storage-service-458e8275a109 critical Get "http://172.18.0.12:8000/health": context deadline exceeded (Clien
+  storage-service-7614a759ae61 passing HTTP GET http://172.18.0.9:8000/health: 200 OK Output: {"status":"ok"}
+--- Consul health of storage-service (22:18:40)
+  storage-service-458e8275a109 critical Get "http://172.18.0.12:8000/health": context deadline exceeded (Clien
+  storage-service-7614a759ae61 passing HTTP GET http://172.18.0.9:8000/health: 200 OK Output: {"status":"ok"}
+$ docker compose logs --no-log-prefix sharing-service gallery-service | grep unreachable
+2026-11-30 20:17:40,071 WARNING [ff575b7d2847] svitlyna_common.consul: storage-service at http://172.18.0.12:8000 is unreachable: 
+2026-11-30 20:17:40,071 WARNING [ff575b7d2847] svitlyna_common.consul: storage-service at http://172.18.0.12:8000 is unreachable: 
+consul-1  | 2026-11-30T20:16:03.107Z [WARN]  agent: check has deregister interval below minimum: check=service:processing-service-777871fd2b8d minimum_interval=1m0s
+consul-1  | 2026-11-30T20:16:03.147Z [WARN]  agent: check has deregister interval below minimum: check=service:storage-service-7614a759ae61 minimum_interval=1m0s
+consul-1  | 2026-11-30T20:16:03.266Z [WARN]  agent: check has deregister interval below minimum: check=service:gallery-service-a7da314896dd minimum_interval=1m0s
+$ docker compose logs gallery-service | grep -E "ERROR|httpx.ReadTimeout"
+$ docker compose logs consul | grep storage-service-458e8275a109
+consul-1  | 2026-11-30T20:18:51.827Z [INFO]  agent: Deregistered service: service=storage-service-458e8275a109
+consul-1  | 2026-11-30T20:18:52.413Z [WARN]  agent: Check is now critical: check=service:storage-service-458e8275a109
+consul-1  | 2026-11-30T20:18:52.413Z [INFO]  agent: deregistered service with critical health due to exceeding health check's 'deregister_critical_service_after' timeout: service=storage-service-458e8275a109 check=service:storage-service-458e8275a109 timeout=1m0s
+$ docker compose logs sharing-service | grep -E "ERROR|ReadTimeout"
+sharing-service-1  | ERROR:    Exception in ASGI application
+sharing-service-1  | httpcore.ReadTimeout
+sharing-service-1  | httpx.ReadTimeout

@@ -1,0 +1,57 @@
+$ uv run --project assistant python scripts/demo_chain.py
+
+=== branch exists: album “Море beac”, file sunset.jpg
+prepared: album 66179630-251a-473e-bf8a-64c20e329ae2, image d727d25f-2070-4ee7-bb31-08fe8a76578d READY rotation 0
+> Поверни на 90° зображення sunset.jpg в альбомі “Море beac” і дай на нього публічне посилання на 24 години; якщо такого альбому немає, створи його.
+  step 1: projected input 1848, prompt 1890, output 19, thoughts 0, total 1909; session 1909/40000
+    -> find_album({"title": "Море beac"}) = {"matches": [{"id": "66179630-251a-473e-bf8a-64c20e329ae2", "title": "Море beac"}]}
+  step 2: projected input 2032, prompt 2031, output 51, thoughts 0, total 2082; session 3991/40000
+    -> list_images({"album_id": "66179630-251a-473e-bf8a-64c20e329ae2"}) = [{"id": "d727d25f-2070-4ee7-bb31-08fe8a76578d", "file_name": "sunset.jpg", "status": "READY", "rotation": 0, "width": 1280, "height": 853}]
+  step 3: projected input 2226, prompt 2225, output 57, thoughts 0, total 2282; session 6273/40000
+    -> rotate_image({"image_id": "d727d25f-2070-4ee7-bb31-08fe8a76578d", "degrees": "90"}) = {"id": "d727d25f-2070-4ee7-bb31-08fe8a76578d", "file_name": "sunset.jpg", "status": "READY", "rotation": 90, "width": 1280, "height": 853}
+  step 4: projected input 2426, prompt 2425, output 59, thoughts 0, total 2484; session 8757/40000
+    -> create_share_link({"image_id": "d727d25f-2070-4ee7-bb31-08fe8a76578d", "ttl_hours": 24}) = {"url": "http://localhost:8080/s/dMT7Fbkzje34DpqaenILsA", "expires_at": "2026-12-08T19:17:42.097360+00:00"}
+  step 5: projected input 2630, prompt 2629, output 66, thoughts 0, total 2695; session 11452/40000
+[answered] steps 5, tokens 11452
+Зображення `sunset.jpg` в альбомі «Море beac» успішно повернуто на 90°, і створено публічне посилання на 24 години:
+http://localhost:8080/s/dMT7Fbkzje34DpqaenILsA
+trace: find_album[ok] -> list_images[ok] -> rotate_image[ok] -> create_share_link[ok]
+state after the run:
+  album 66179630-251a-473e-bf8a-64c20e329ae2: sunset.jpg READY rotation 90
+
+=== branch no-album: album “Карпати beac”, file forest.png
+> Поверни на 90° зображення forest.png в альбомі “Карпати beac” і дай на нього публічне посилання на 24 години; якщо такого альбому немає, створи його.
+  step 1: projected input 1848, prompt 1890, output 19, thoughts 0, total 1909; session 1909/40000
+    -> find_album({"title": "Карпати beac"}) = {"matches": []}
+  step 2: projected input 1985, prompt 1984, output 19, thoughts 0, total 2003; session 3912/40000
+    -> create_album({"title": "Карпати beac"}) = {"id": "c044d85e-cd88-4df2-b713-816d04a011c6", "title": "Карпати beac"}
+  step 3: projected input 2123, prompt 2122, output 10, thoughts 0, total 2132; session 6044/40000
+    -> list_samples({}) = ["broken.jpg", "forest.png", "harbor.jpg", "sunset.jpg"]
+  step 4: projected input 2229, prompt 2228, output 61, thoughts 0, total 2289; session 8333/40000
+    -> upload_sample({"file_name": "forest.png", "album_id": "c044d85e-cd88-4df2-b713-816d04a011c6"}) = {"id": "21c35646-1024-42ce-a6ff-719e21b9c9c4", "file_name": "forest.png", "status": "READY", "rotation": 0, "width": 800, "height": 1000}
+  step 5: projected input 2433, prompt 2432, output 58, thoughts 0, total 2490; session 10823/40000
+    -> rotate_image({"degrees": "90", "image_id": "21c35646-1024-42ce-a6ff-719e21b9c9c4"}) = {"id": "21c35646-1024-42ce-a6ff-719e21b9c9c4", "file_name": "forest.png", "status": "READY", "rotation": 90, "width": 800, "height": 1000}
+  step 6: projected input 2635, prompt 2634, output 60, thoughts 0, total 2694; session 13517/40000
+    -> create_share_link({"ttl_hours": 24, "image_id": "21c35646-1024-42ce-a6ff-719e21b9c9c4"}) = {"url": "http://localhost:8080/s/fMlVHqIk4crOb60PHVjDOA", "expires_at": "2026-12-08T19:18:00.947415+00:00"}
+  step 7: projected input 2840, prompt 2839, output 76, thoughts 0, total 2915; session 16432/40000
+[answered] steps 7, tokens 16432
+Альбом «Карпати beac» не існував, тому я створив його, завантажив зображення `forest.png`, повернув його на 90° та створив публічне посилання на 24 години:
+
+http://localhost:8080/s/fMlVHqIk4crOb60PHVjDOA
+trace: find_album[ok] -> create_album[ok] -> list_samples[ok] -> upload_sample[ok] -> rotate_image[ok] -> create_share_link[ok]
+state after the run:
+  album c044d85e-cd88-4df2-b713-816d04a011c6: forest.png READY rotation 90
+
+=== branch no-file: album “Світанки beac”, file dawn.jpg
+> Поверни на 90° зображення dawn.jpg в альбомі “Світанки beac” і дай на нього публічне посилання на 24 години; якщо такого альбому немає, створи його.
+  step 1: projected input 1850, prompt 1892, output 21, thoughts 0, total 1913; session 1913/40000
+    -> find_album({"title": "Світанки beac"}) = {"matches": []}
+  step 2: projected input 1989, prompt 1988, output 21, thoughts 0, total 2009; session 3922/40000
+    -> create_album({"title": "Світанки beac"}) = {"id": "7e6b033b-bebb-4089-baed-27efc5dc1602", "title": "Світанки beac"}
+  step 3: projected input 2127, prompt 2126, output 10, thoughts 0, total 2136; session 6058/40000
+    -> list_samples({}) = ["broken.jpg", "forest.png", "harbor.jpg", "sunset.jpg"]
+  step 4: projected input 2233, prompt 2232, output 83, thoughts 0, total 2315; session 8373/40000
+[answered] steps 4, tokens 8373
+Альбому «Світанки beac» не існувало, тому я створив його. Однак у доступних зразках зображень (`list_samples`) немає файла `dawn.jpg` (доступні лише `broken.jpg`, `forest.png`, `harbor.jpg`, `sunset.jpg`), тому я не можу завантажити чи повернути це зображення.
+trace: find_album[ok] -> create_album[ok] -> list_samples[ok]
+state after the run:

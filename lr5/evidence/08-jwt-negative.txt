@@ -1,0 +1,49 @@
+$ python scripts/jwt_negative_demo.py
+0. valid token of alice (baseline)
+  -> 200  WWW-Authenticate: -
+     body: [{"id":"23ed96e6-78a4-423d-80a0-a99276aae071","title":"Smoke test","created_at":"2026-12-07T20:36:45.514967+00:00"},{"id
+1. no Authorization header
+  -> 401  WWW-Authenticate: Bearer realm="svitlyna"
+2. Authorization: Bearer not-a-jwt
+  -> 401  WWW-Authenticate: Bearer realm="svitlyna", error="invalid_token", error_description="malformed token"
+
+   payload changed after signing: sub d93aaa7d-e6f0-4e34-aaf3-4ef0fd74a8ce -> 2ab69575-240c-4226-9f87-9a4663e69cea, signature kept
+3. payload changed, original signature
+  -> 401  WWW-Authenticate: Bearer realm="svitlyna", error="invalid_token", error_description="signature verification failed"
+
+   header {"alg": "none", "typ": "JWT", "kid": "USQQJjyV9K1X3ueaCyWIq3iEyEGnox9a9EGj5bUndfs"}, empty signature
+4. alg none
+  -> 401  WWW-Authenticate: Bearer realm="svitlyna", error="invalid_token", error_description="algorithm 'none' is not accepted"
+
+   header {"alg": "HS256", "typ": "JWT", "kid": "USQQJjyV9K1X3ueaCyWIq3iEyEGnox9a9EGj5bUndfs"}
+5. alg HS256 (symmetric, a key the attacker chose)
+  -> 401  WWW-Authenticate: Bearer realm="svitlyna", error="invalid_token", error_description="algorithm 'HS256' is not accepted"
+
+   token of realm 'other': kid WBlCC13SGrW-e2_lC6yWiVPXhIAJZBNGrAXF7Z18ffo, iss http://localhost:8180/realms/other, aud gallery-service
+6. token of another realm (its own key, aud gallery-service)
+  -> 401  WWW-Authenticate: Bearer realm="svitlyna", error="invalid_token", error_description="unknown signing key 'WBlCC13SGrW-e2_lC6yWiVPXhIAJZBNGrAXF7Z18ffo'"
+
+   token of svc-processing: aud storage-service, scope 'storage:write storage:read'
+7. token of this realm for another audience
+  -> 401  WWW-Authenticate: Bearer realm="svitlyna", error="invalid_token", error_description="token is not issued for gallery-service"
+
+   token of test-short-lived: iat 1796675877, exp 1796675887 (lives 10 s), aud gallery-service, scope 'gallery:read'
+8a. short-lived token right away
+  -> 200  WWW-Authenticate: -
+     body: []
+   waiting 12 s until it expires...
+   now 1796675889 > exp 1796675887
+8b. the same token after exp
+  -> 401  WWW-Authenticate: Bearer realm="svitlyna", error="invalid_token", error_description="token has expired"
+
+10/10 answers as expected
+
+--- gallery-service log (svitlyna.auth) during this run
+2026-12-07 20:37:57,031 INFO [fe6d899979c7] svitlyna.auth: 401 invalid_token: malformed token
+2026-12-07 20:37:57,034 INFO [fe6d899979c7] svitlyna.auth: 401 invalid_token: signature verification failed
+2026-12-07 20:37:57,037 INFO [fe6d899979c7] svitlyna.auth: 401 invalid_token: algorithm 'none' is not accepted
+2026-12-07 20:37:57,040 INFO [fe6d899979c7] svitlyna.auth: 401 invalid_token: algorithm 'HS256' is not accepted
+2026-12-07 20:37:57,086 INFO [fe6d899979c7] svitlyna.auth: JWKS loaded from http://keycloak:8080/realms/svitlyna/protocol/openid-connect/certs: kid USQQJjyV9K1X3ueaCyWIq3iEyEGnox9a9EGj5bUndfs
+2026-12-07 20:37:57,086 INFO [fe6d899979c7] svitlyna.auth: 401 invalid_token: unknown signing key 'WBlCC13SGrW-e2_lC6yWiVPXhIAJZBNGrAXF7Z18ffo'
+2026-12-07 20:37:57,119 INFO [fe6d899979c7] svitlyna.auth: 401 invalid_token: token is not issued for gallery-service
+2026-12-07 20:38:09,007 INFO [fe6d899979c7] svitlyna.auth: 401 invalid_token: token has expired

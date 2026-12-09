@@ -1,0 +1,69 @@
+$ docker compose ps --format 'table {{.Service}}\t{{.Status}}'
+SERVICE              STATUS
+a2a-consumer         Up 30 seconds (healthy)
+a2a-producer         Up 36 seconds (healthy)
+consul               Up 52 seconds (healthy)
+gallery-service      Up 42 seconds (healthy)
+mcp-server           Up 36 seconds (healthy)
+minio                Up 52 seconds (healthy)
+postgres             Up 52 seconds (healthy)
+processing-service   Up 42 seconds (healthy)
+rabbitmq             Up 52 seconds (healthy)
+sharing-service      Up 42 seconds (healthy)
+storage-service      Up 42 seconds (healthy)
+traefik              Up 47 seconds (healthy)
+web                  Up 52 seconds (healthy)
+$ python scripts/smoke.py
+album created: 987ebf3f-c239-4f43-b1e1-40e0e7069f04
+uploaded 104961 bytes, image b3d83e41-f101-43b2-9467-fa30e9959596 status PENDING
+status READY after 0.5s, 800x600, processed by 97fbc1964c52
+saga COMPLETED: STARTED -> COMPLETED
+quota used 0 -> 104961 B
+thumbnail: 5763 bytes, image/jpeg
+public link /s/KKp_jnG1NzvrcxEvaRdmxA opened: 200, identical to original
+broken file: REJECTED after 3.6s (файл не вдалося обробити за 3 спроби, повідомлення в DLQ (delivery_limit)), saga STARTED -> COMPENSATING -> COMPENSATED, original removed
+quota used after compensation: 104961 B
+after delete the link returns 410, quota used 0 B
+SMOKE OK in 5.8s
+$ uv run --project assistant python scripts/ai_smoke.py
+=== 1. function calling
+  step 1: projected input 1857, prompt 1899, output 28, thoughts 0, total 1927; session 1927/40000
+    -> find_album({"title": "AI smoke 1796672666"}) = {"matches": [{"id": "34ca5f0b-5dfe-47c4-b78a-773fc369fb15", "title": "AI smoke 1796672666"}]}
+  step 2: projected input 2056, prompt 2055, output 48, thoughts 0, total 2103; session 4030/40000
+    -> list_images({"album_id": "34ca5f0b-5dfe-47c4-b78a-773fc369fb15"}) = [{"id": "c1d8d790-d4b0-4908-aea4-2da1036e06e8", "file_name": "sunset.jpg", "status": "READY", "rotation": 0, "width": 1280, "height": 853}]
+  step 3: projected input 2247, prompt 2246, output 57, thoughts 0, total 2303; session 6333/40000
+    -> rotate_image({"image_id": "c1d8d790-d4b0-4908-aea4-2da1036e06e8", "degrees": "90"}) = {"id": "c1d8d790-d4b0-4908-aea4-2da1036e06e8", "file_name": "sunset.jpg", "status": "READY", "rotation": 90, "width": 1280, "height": 853}
+  step 4: projected input 2447, prompt 2446, output 59, thoughts 0, total 2505; session 8838/40000
+    -> create_share_link({"image_id": "c1d8d790-d4b0-4908-aea4-2da1036e06e8", "ttl_hours": 24}) = {"url": "http://localhost:8080/s/-AA3JGbVf4MW0F3mJS7BIw", "expires_at": "2026-12-08T19:44:37.152922+00:00"}
+  step 5: projected input 2652, prompt 2651, output 77, thoughts 0, total 2728; session 11566/40000
+Зображення `sunset.jpg` в альбомі «AI smoke 1796672666» успішно повернуто на 90°. 
+
+Публічне посилання на 24 години: 
+http://localhost:8080/s/-AA3JGbVf4MW0F3mJS7BIw
+[OK] chain of tool calls: find_album -> list_images -> rotate_image -> create_share_link
+[OK] image rotated by 90: rotation 90, READY
+[OK] token guardrail accounting: 5 steps, 11566 tokens of 40000
+
+=== 2. MCP server
+[OK] MCP tools: 13 tools, protocol 2026-07-28
+[OK] MCP resource svitlyna://quota
+[OK] MCP prompts: share_image, explain_rejected, fill_album
+[OK] MCP argument validation
+[OK] MCP destructive tool disabled
+
+=== 3. A2A
+
+19:44:41.135 client -> consumer: Завантаж зразок sunset.jpg в альбом “A2A демо” і скажи, чим закінчилась обробка.
+19:44:41.230 task 1b678bc0 TASK_STATE_SUBMITTED
+19:44:41.232 task 1b678bc0 TASK_STATE_WORKING: consumer: deciding what to do
+19:44:42.448 task 1b678bc0 TASK_STATE_WORKING: consumer: delegating to the producer agent: Завантажити зразок sunset.jpg в альбом “A2A демо”
+19:44:46.437 task 1b678bc0 TASK_STATE_WORKING: consumer: producer task TASK_STATE_COMPLETED, image 9020112c-7282-451b-b954-e83b1c9211b6
+19:44:47.114 task 1b678bc0 TASK_STATE_WORKING: consumer: waiting for the result of 9020112c-7282-451b-b954-e83b1c9211b6 in a2a-consumer.results
+19:44:50.276 artifact 'result':
+  text: Обробка зображення sunset.jpg (ідентифікатор `9020112c-7282-451b-b954-e83b1c9211b6`) успішно завершилася з результатом «processed». Розмір зображення становить 1280x853 пікселів, а обробку було виконано екземпляром `97fbc1964c52`.
+  data: {"producer": {"album_id": "d5b7324b-7e75-466c-8c65-1b80aec7b212", "skill": "publish_image_uploaded", "event": "image.uploaded", "llm_steps": 2, "llm_tokens": 1473, "image_id": "9020112c-7282-451b-b954-e83b1c9211b6", "reply": "Зразок sunset.jpg успішно завантажено в альбом «A2A демо».", "file_name": "sunset.jpg", "status": "PENDING", "producer_task_id": "ae243ee8-e3c4-4972-a095-cef2cc56d586", "state": "TASK_STATE_COMPLETED"}, "result": {"outcome": "processed", "event_id": "204bb734-515d-41ca-84bd-c57cbc345c11", "image_id": "9020112c-7282-451b-b954-e83b1c9211b6", "width": 1280, "rotation": 0, "event_type": "image.processed", "received_at": "19:44:43", "processed_by": "97fbc1964c52", "height": 853}, "llm_steps": 3, "llm_tokens": 3359}
+19:44:50.276 task 1b678bc0 TASK_STATE_COMPLETED: Обробка зображення sunset.jpg (ідентифікатор `9020112c-7282-451b-b954-e83b1c9211b6`) успішно завершилася з результатом «processed». Розмір зображення становить 1280x853 пікселів, а обробку було виконано екземпляром `97fbc1964c52`.
+[OK] A2A task completed: TASK_STATE_COMPLETED, outcome processed, processed by 97fbc1964c52
+[OK] A2A producer skill
+
+AI SMOKE OK: 10/10 checks in 24.2s

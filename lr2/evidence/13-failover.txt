@@ -1,0 +1,23 @@
+$ bash scripts/failover_demo.sh
+$ docker kill svitlyna-storage-service-2
+svitlyna-storage-service-2
+$ 20 x GET /api/sharing/demo/chain
+200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 
+--- Consul, storage-service instances (22:21:56)
+   storage-service-6f6bcbb648fe passing
+   storage-service-c9e09a0c63a6 critical
+--- Consul, storage-service instances (22:22:06)
+   storage-service-6f6bcbb648fe passing
+   storage-service-c9e09a0c63a6 critical
+waiting for Consul to reap the critical instance...
+--- Consul, storage-service instances (22:23:21)
+   storage-service-6f6bcbb648fe passing
+$ docker compose logs --no-log-prefix sharing-service gallery-service | grep -E 'unreachable|ERROR'
+2026-11-30 20:21:52,951 WARNING [8590151d7585] svitlyna_common.consul: storage-service at http://172.18.0.14:8000 is unreachable (ConnectTimeout), trying next
+2026-11-30 20:21:56,139 WARNING [8590151d7585] svitlyna_common.consul: storage-service at http://172.18.0.14:8000 is unreachable (ConnectTimeout), trying next
+2026-11-30 20:21:50,789 WARNING [60309268b264] svitlyna_common.consul: storage-service at http://172.18.0.14:8000 is unreachable (ConnectTimeout), trying next
+2026-11-30 20:21:53,987 WARNING [60309268b264] svitlyna_common.consul: storage-service at http://172.18.0.14:8000 is unreachable (ConnectTimeout), trying next
+2026-11-30 20:21:51,913 WARNING [4520ef8a24b3] svitlyna_common.consul: storage-service at http://172.18.0.14:8000 is unreachable (ConnectTimeout), trying next
+2026-11-30 20:21:55,107 WARNING [4520ef8a24b3] svitlyna_common.consul: storage-service at http://172.18.0.14:8000 is unreachable (ConnectTimeout), trying next
+$ docker compose logs consul | grep -E 'deregistered service with critical'
+consul-1  | 2026-11-30T20:23:17.346Z [INFO]  agent: deregistered service with critical health due to exceeding health check's 'deregister_critical_service_after' timeout: service=storage-service-c9e09a0c63a6 check=service:storage-service-c9e09a0c63a6 timeout=1m0s

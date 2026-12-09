@@ -1,0 +1,99 @@
+$ python scripts/load.py 180 4
+2026-12-08T23:46:35+0200 load start: 180 s, 4 workers, users alice and bob
+2026-12-08T23:49:35+0200 load end: 37423 requests in 180 s (207.9 req/s on the client)
+  bad_ttl        422    869
+  broken_file    202    20
+  list_albums    200    7359
+  list_images    200    6480
+  missing_image  404    2438
+  no_token       401    1615
+  open_link      200    2826
+  open_link      201    1
+  quota          200    2501
+  read_image     200    5607
+  share          201    1280
+  thumbnail      200    4862
+  upload         202    797
+  wrong_type     415    768
+cleanup: DELETE of 823 uploaded images -> {204: 823}
+$ python scripts/promql.py
+Prometheus http://localhost:9090, 2026-12-08T23:49:42+0200
+coordinator (Traefik, entrypoint web), window 1m:
+  gateway:traefik_latency_seconds:p50
+    value                                                      15.6 ms
+  gateway:traefik_latency_seconds:p95
+    value                                                      48.5 ms
+  gateway:traefik_latency_seconds:p99
+    value                                                      75.0 ms
+  gateway:traefik_requests:rate1m
+    value                                                      184.82
+  gateway:traefik_errors:ratio_rate1m
+    value                                                      0.00 %
+  gateway:traefik_client_errors:ratio_rate1m
+    value                                                      15.29 %
+
+shards by service, window 1m:
+  service:svitlyna_http_latency_seconds:p50
+    service=gallery-service                                    12.2 ms
+    service=sharing-service                                    21.5 ms
+    service=storage-service                                    2.9 ms
+  service:svitlyna_http_latency_seconds:p95
+    service=gallery-service                                    44.0 ms
+    service=sharing-service                                    59.1 ms
+    service=storage-service                                    8.7 ms
+  service:svitlyna_http_latency_seconds:p99
+    service=gallery-service                                    70.9 ms
+    service=sharing-service                                    90.1 ms
+    service=storage-service                                    20.2 ms
+  service:svitlyna_http_requests:rate1m
+    service=gallery-service                                    179.99
+    service=sharing-service                                    23.94
+    service=storage-service                                    49.04
+  service:svitlyna_http_errors:ratio_rate1m
+    service=gallery-service                                    0.00 %
+    service=sharing-service                                    0.00 %
+    service=storage-service                                    0.00 %
+  service:svitlyna_http_client_errors:ratio_rate1m
+    service=gallery-service                                    13.33 %
+    service=sharing-service                                    17.63 %
+    service=storage-service                                    0.00 %
+
+shards by instance, window 1m:
+  service_instance:svitlyna_http_latency_seconds:p99
+    service=gallery-service instance=d62174055410              70.9 ms
+    service=sharing-service instance=a3a78347f9f9              90.1 ms
+    service=storage-service instance=1e60b4ba0cbb              20.2 ms
+  service_instance:svitlyna_http_requests:rate1m
+    service=gallery-service instance=d62174055410              179.99
+    service=sharing-service instance=a3a78347f9f9              23.94
+    service=storage-service instance=1e60b4ba0cbb              49.04
+  service_instance:svitlyna_http_errors:ratio_rate1m
+    service=gallery-service instance=d62174055410              0.00 %
+    service=sharing-service instance=a3a78347f9f9              0.00 %
+    service=storage-service instance=1e60b4ba0cbb              0.00 %
+$ python scripts/promql.py lag
+Prometheus http://localhost:9090, 2026-12-08T23:49:43+0200
+  service:svitlyna_outbox_lag_seconds:max
+    service=gallery-service                                    0.0 ms
+    service=processing-service                                 0.0 ms
+    service=sharing-service                                    0.0 ms
+    service=storage-service                                    0.0 ms
+  service:svitlyna_outbox_pending_events:max
+    service=gallery-service                                    0.00
+    service=processing-service                                 0.00
+    service=sharing-service                                    0.00
+    service=storage-service                                    0.00
+  queue:rabbitmq_messages:sum
+    queue=gallery.image-results                                0.00
+    queue=gallery.image-results.dlq                            0.00
+    queue=processing.image-events                              0.00
+    queue=processing.image-events.dlq                          0.00
+    queue=sharing.image-deleted                                0.00
+    queue=sharing.image-deleted.dlq                            0.00
+  service:svitlyna_saga_oldest_open_seconds:max
+    service=gallery-service                                    1943.5 ms
+    service=processing-service                                 0.0 ms
+    service=sharing-service                                    0.0 ms
+    service=storage-service                                    0.0 ms
+  max(svitlyna_sagas_open)
+    value                                                      0.00

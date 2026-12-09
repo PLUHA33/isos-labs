@@ -1,0 +1,25 @@
+[project]
+name = "svitlyna-common"
+version = "0.2.0"
+description = "Consul registration, discovery, RabbitMQ, outbox/inbox, JWT checks, service tokens, CORS, metrics, traces and JSON logs shared by Svitlyna services"
+requires-python = "==3.12.*"
+dependencies = [
+    "httpx>=0.28",
+    "aio-pika>=9.5",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "fastapi>=0.115",
+    "pyjwt[crypto]>=2.10",
+    "prometheus-client>=0.26",
+    "opentelemetry-sdk>=1.46",
+    "opentelemetry-exporter-otlp-proto-http>=1.46",
+    "opentelemetry-instrumentation-fastapi>=0.67b1",
+    "opentelemetry-instrumentation-httpx>=0.67b1",
+    "opentelemetry-instrumentation-asyncpg>=0.67b1",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/svitlyna_common"]

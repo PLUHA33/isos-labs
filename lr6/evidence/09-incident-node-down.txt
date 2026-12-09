@@ -1,0 +1,37 @@
+$ python scripts/incident.py node-down
+2026-12-08T21:53:10.337Z  incident node-down: start
+2026-12-08T21:53:10.509Z  $ docker compose up -d --no-build --wait --scale processing-service=2
+                          Container svitlyna-processing-service-2 Creating
+                          Container svitlyna-processing-service-2 Created
+                          Container svitlyna-processing-service-2 Starting
+                          Container svitlyna-processing-service-2 Started
+2026-12-08T21:53:17.138Z  waiting: both processing instances are up in Prometheus (up to 90 s)
+2026-12-08T21:53:23.849Z  FAULT: kill processing-service instance 41af971f1384 (SIGKILL, no deregistration in Consul)
+2026-12-08T21:53:23.849Z  $ docker kill 41af971f138401def38dcc4a28893ebd7d9c4825d662b77b18af6731f2d2b12e
+                          41af971f138401def38dcc4a28893ebd7d9c4825d662b77b18af6731f2d2b12e
+2026-12-08T21:53:24.224Z  waiting: InstanceDown firing (up to 180 s)
+2026-12-08T21:53:51.674Z  Prometheus: InstanceDown service=processing-service instance=41af971f1384 -> pending (activeAt 2026-12-08T21:53:40.106, value 0.000)
+2026-12-08T21:54:21.180Z  Prometheus: InstanceDown service=processing-service instance=41af971f1384 -> firing (activeAt 2026-12-08T21:53:40.106, value 0.000)
+2026-12-08T21:54:21.207Z  Alertmanager: InstanceDown service=processing-service instance=41af971f1384 active
+2026-12-08T21:54:21.268Z  waiting: issue for InstanceDown in Gitea (up to 180 s)
+2026-12-08T21:54:32.066Z  n8n: execution 7 success (webhook received 2026-12-08T21:54:30.081Z, finished 2026-12-08T21:54:31.602Z)
+2026-12-08T21:54:32.106Z  Gitea: issue #3 opened at 2026-12-08T21:54:31Z: InstanceDown: processing-service (41af971f1384) labels ['alertmanager', 'critical', 'llm-analysis']
+2026-12-08T21:54:32.145Z  snapshot GET http://localhost:9090/api/v1/alerts
+                          firing   {"alertname": "InstanceDown", "instance": "41af971f1384", "job": "services", "service": "processing-service", "severity": "critical"} activeAt=2026-12-08T21:53:40.106323377Z value=0e+00
+2026-12-08T21:54:32.172Z  snapshot GET http://localhost:9093/api/v2/alerts
+                          active   InstanceDown fingerprint=47d553fe48f754d2 startsAt=2026-12-08T21:54:10.106Z receivers=['n8n'] summary='processing-service instance 41af971f1384 does not answer'
+2026-12-08T21:54:51.170Z  RECOVERY: start the killed container again
+2026-12-08T21:54:51.170Z  $ docker start 41af971f138401def38dcc4a28893ebd7d9c4825d662b77b18af6731f2d2b12e
+                          41af971f138401def38dcc4a28893ebd7d9c4825d662b77b18af6731f2d2b12e
+2026-12-08T21:54:51.430Z  waiting: InstanceDown resolved and its issue closed (up to 300 s)
+2026-12-08T21:55:10.444Z  Prometheus: InstanceDown service=processing-service instance=41af971f1384 -> inactive (resolved)
+2026-12-08T21:55:10.480Z  Alertmanager: InstanceDown service=processing-service instance=41af971f1384 resolved
+2026-12-08T21:55:32.116Z  n8n: execution 8 success (webhook received 2026-12-08T21:55:30.086Z, finished 2026-12-08T21:55:30.272Z)
+2026-12-08T21:55:32.160Z  Gitea: issue #3 has 1 comment(s)
+2026-12-08T21:55:32.160Z  Gitea: issue #3 closed at 2026-12-08T21:55:30Z
+2026-12-08T21:55:32.201Z  $ docker compose up -d --no-build --wait --scale processing-service=1
+                          Container svitlyna-processing-service-2 Stopping
+                          Container svitlyna-processing-service-2 Stopped
+                          Container svitlyna-processing-service-2 Removing
+                          Container svitlyna-processing-service-2 Removed
+2026-12-08T21:55:34.300Z  incident node-down: done

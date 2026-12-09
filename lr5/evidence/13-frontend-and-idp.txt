@@ -1,0 +1,30 @@
+$ curl -s -o /dev/null -w 'GET http://localhost:8080/ -> %{http_code}\n' http://localhost:8080/
+GET http://localhost:8080/ -> 200
+$ curl -s http://localhost:8080/auth.js | head -12
+// OAuth 2.0 Authorization Code flow with PKCE (RFC 7636) against Keycloak, without libraries.
+// Tokens live in sessionStorage: they survive a reload of this tab, are not shared with
+// other tabs and disappear when the tab is closed.
+const OIDC = {
+  issuer: "http://localhost:8180/realms/svitlyna",
+  clientId: "svitlyna-web",
+  redirectUri: `${location.origin}/`,
+  // only what the page uses: no storage:* scopes, which the client is not allowed anyway
+  scope: "openid gallery:read gallery:write gallery:delete share:manage",
+};
+const TOKENS_KEY = "svitlyna.tokens";
+const PENDING_KEY = "svitlyna.pkce";
+$ uv run --with playwright python scripts/page_flow_check.py
+opened http://localhost:8080/: button 'Увійти' visible True
+redirected to http://localhost:8180/realms/svitlyna/protocol/openid-connect/auth (query: response_type, client_id, redirect_uri, scope, state, nonce, code_challenge, code_challenge_method=S256)
+back on http://localhost:8080/, header 'Alice Test (alice)', albums 9
+sessionStorage keys: ['svitlyna.tokens']
+scope of the access token: scope: openid gallery:delete gallery:read profile gallery:write share:manage
+token endpoint calls of the page so far: ['grant_type=authorization_code', 'grant_type=refresh_token']
+after reload: still signed in as 'Alice Test (alice)'
+after 'Вийти': url http://localhost:8080/, 'Увійти' visible True, sessionStorage []
+'Увійти' again shows the login form: the Keycloak session was ended
+$ python scripts/github_evidence.py
+identity provider: alias github, providerId github, enabled True, syncMode IMPORT, firstBrokerLoginFlowAlias first broker login
+users in realm svitlyna: 2
+
+users linked to github: 0

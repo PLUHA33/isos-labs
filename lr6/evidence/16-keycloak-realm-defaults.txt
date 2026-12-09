@@ -1,0 +1,5 @@
+$ docker run quay.io/keycloak/keycloak:26.8.2 start-dev --import-realm  (src/.env, no GITHUB_* variables)
+2026-12-08 22:11:31,004 INFO  [org.keycloak.exportimport.util.ImportUtils] (main) Realm 'svitlyna' imported
+2026-12-08 22:11:31,797 INFO  [org.keycloak.exportimport.util.ImportUtils] (main) Realm 'other' imported
+2026-12-08 22:11:32,116 INFO  [io.quarkus] (main) Keycloak 26.8.2 on JVM (powered by Quarkus 3.40.1.1) started in 11.593s. Listening on: http://0.0.0.0:8080
+identity provider github: clientId = not-configured

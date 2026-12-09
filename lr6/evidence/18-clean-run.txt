@@ -1,0 +1,77 @@
+$ docker compose --profile ai down -v
+$ start=$(date +%s); date -u +'up started %H:%M:%S UTC'; { echo '$ docker compose up -d --build --wait'; docker compose up -d --build --wait 2>&1; } > /f/labs/isos/labs/lr6/evidence/02-compose-up.txt; tail -3 /f/labs/isos/labs/lr6/evidence/02-compose-up.txt; echo "up --build --wait took $(($(date +%s) - start)) s"
+up started 21:40:05 UTC
+ Container svitlyna-grafana-1 Healthy 
+ Container svitlyna-alloy-1 Healthy 
+ Container svitlyna-n8n-1 Healthy 
+up --build --wait took 50 s
+$ docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+SERVICE               IMAGE                                      STATUS                    PORTS
+alertmanager          prom/alertmanager:v0.35.1                  Up 46 seconds (healthy)   0.0.0.0:9093->9093/tcp, [::]:9093->9093/tcp
+alloy                 grafana/alloy:v1.22.0                      Up 15 seconds (healthy)   
+consul                hashicorp/consul:1.21                      Up 46 seconds (healthy)   0.0.0.0:8500->8500/tcp, [::]:8500->8500/tcp
+docker-events         docker:29.10.1-cli                         Up 35 seconds (healthy)   
+docker-events-proxy   tecnativa/docker-socket-proxy:v0.5.0       Up 46 seconds (healthy)   2375/tcp
+gallery-service       svitlyna-gallery-service                   Up 34 seconds (healthy)   8000/tcp
+gitea                 gitea/gitea:28.4.0                         Up 46 seconds (healthy)   0.0.0.0:3001->3000/tcp, [::]:3001->3000/tcp
+grafana               grafana/grafana:13.2.7                     Up 15 seconds (healthy)   0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+keycloak              quay.io/keycloak/keycloak:26.8.2           Up 40 seconds (healthy)   0.0.0.0:8180->8080/tcp, [::]:8180->8080/tcp
+loki                  svitlyna-loki                              Up 46 seconds (healthy)   3100/tcp
+minio                 pgsty/minio:RELEASE.2026-08-04T00-00-00Z   Up 46 seconds (healthy)   0.0.0.0:9001->9001/tcp, [::]:9001->9001/tcp
+n8n                   n8nio/n8n:2.50.8                           Up 15 seconds (healthy)   0.0.0.0:5678->5678/tcp, [::]:5678->5678/tcp
+postgres              postgres:17-alpine                         Up 46 seconds (healthy)   5432/tcp
+processing-service    svitlyna-processing-service                Up 34 seconds (healthy)   8000/tcp
+prometheus            prom/prometheus:v3.16.0                    Up 46 seconds (healthy)   0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+rabbitmq              rabbitmq:4.1-management-alpine             Up 46 seconds (healthy)   0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
+sharing-service       svitlyna-sharing-service                   Up 34 seconds (healthy)   8000/tcp
+storage-service       svitlyna-storage-service                   Up 34 seconds (healthy)   8000/tcp
+tempo                 svitlyna-tempo                             Up 46 seconds (healthy)   
+traefik               traefik:v3.8.1                             Up 35 seconds (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp, 0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp
+web                   svitlyna-web                               Up 46 seconds (healthy)   8080/tcp
+$ python scripts/smoke.py
+signed in as alice (sub f3121c67-405f-4f4a-9dda-4d6645dec568), scope 'openid share:manage gallery:read gallery:delete gallery:write profile'
+album created: bfed2557-70b7-46b7-9c75-de6fb20aa4fa
+uploaded 104961 bytes, image a02db628-c56a-47dc-a063-b5a44556b1f8 status PENDING
+status READY after 0.5s, 800x600, processed by 89dbb91fb9ed
+saga COMPLETED: STARTED -> COMPLETED
+quota used 0 -> 104961 B
+thumbnail through gallery-service: 5763 bytes, image/jpeg
+public link /s/V37zbN8foZhINxlX71iiOQ opened without a token: 200, identical to original
+broken file: REJECTED after 3.6s (файл не вдалося обробити за 3 спроби, повідомлення в DLQ (delivery_limit)), saga STARTED -> COMPENSATING -> COMPENSATED, original removed
+quota used after compensation: 104961 B
+negative checks:
+  no token, GET /api/gallery/albums: 401  WWW-Authenticate: Bearer realm="svitlyna"
+  user token on storage-service (aud): 401  WWW-Authenticate: Bearer realm="svitlyna", error="invalid_token", error_description="token is not issued for storage-service"
+  only gallery:read, POST /api/gallery/albums: 403  WWW-Authenticate: Bearer realm="svitlyna", error="insufficient_scope", error_description="scope gallery:write is required", scope="gallery:write"
+  bob reads the image of alice: 404
+  svc-processing creates a public link: 401  WWW-Authenticate: Bearer realm="svitlyna", error="invalid_token", error_description="token is not issued for sharing-service"
+after delete the link returns 410, quota used 0 B
+SMOKE OK in 7.2s
+$ python scripts/obs_smoke.py
+2026-12-08T21:41:03.821Z  Prometheus: 10 targets, all up: observability 4, rabbitmq 1, services 4, traefik 1
+2026-12-08T21:41:03.988Z  GET /api/gallery/albums -> 200, X-Trace-Id 1629c2e8ec91ec6fef6a492485d267c8
+2026-12-08T21:41:04.018Z  metric traefik_entrypoint_requests_total{entrypoint="web"}: 2 series
+2026-12-08T21:41:08.110Z  metric svitlyna_http_request_duration_seconds_count{service="gallery-service"}: 13 series
+2026-12-08T21:41:08.139Z  metric process_resident_memory_bytes{job="services"}: 4 series
+2026-12-08T21:41:08.167Z  metric svitlyna_outbox_lag_seconds{service="gallery-service"}: 1 series
+2026-12-08T21:41:08.193Z  metric svitlyna_sagas_open{service="gallery-service"}: 1 series
+2026-12-08T21:41:08.220Z  metric rabbitmq_queue_messages_ready{queue="processing.image-events"}: 1 series
+2026-12-08T21:41:24.635Z  metric gateway:traefik_latency_seconds:p99: 1 series
+2026-12-08T21:41:32.867Z  metric service:svitlyna_http_requests:rate1m: 3 series
+2026-12-08T21:41:32.925Z  metric service:svitlyna_instances:up: 4 series
+2026-12-08T21:41:32.930Z  GET /api/gallery/metrics through the gateway -> 404 (metrics are not published)
+2026-12-08T21:41:32.935Z  GET /api/sharing/metrics through the gateway -> 404 (metrics are not published)
+2026-12-08T21:41:33.082Z  Loki: 2 lines with trace_id 1629c2e8ec91ec6fef6a492485d267c8 from gallery-service, traefik
+2026-12-08T21:41:33.143Z  Tempo: trace 1629c2e8ec91ec6fef6a492485d267c8: 9 spans, services gallery-service, traefik
+2026-12-08T21:41:33.200Z  Loki: 7 container start events from docker-events, e.g. start svitlyna-alloy-1
+2026-12-08T21:41:33.263Z  validator of the model answers (node scripts/check_validator.mjs, no request to Gemini): validator: all 11 cases as expected
+2026-12-08T21:41:33.309Z  rules: 26 recording, 8 alerting (GatewayErrorRate, GatewayHighLatency, ServiceHighLatency, InstanceDown, ServiceDown, InfrastructureDown, OutboxLag, DeadLettersWaiting)
+2026-12-08T21:41:33.398Z  Alertmanager 0.35.1: cluster ready, receivers ['n8n'] (webhook URL is masked by the API)
+2026-12-08T21:41:33.443Z  POST http://localhost:9093/api/v2/alerts: ObsSmoked17922 firing
+2026-12-08T21:41:43.833Z  Gitea: issue #1 'ObsSmoked17922: gallery-service' opened at 2026-12-08T21:41:43Z, labels ['alertmanager', 'warning']
+2026-12-08T21:41:43.833Z  facts of the issue: 2 deviation, 13 normal; deviations besides the alert E1: 2 (E7, E16); the other facts are within the normal range
+2026-12-08T21:41:43.928Z  repeated firing notification of the same alert sent to the n8n webhook
+2026-12-08T21:41:44.120Z  deduplication: still 1 issue for fingerprint 25ff55156d6a9cc9, #1 got a comment
+2026-12-08T21:41:44.165Z  POST http://localhost:9093/api/v2/alerts: ObsSmoked17922 with endsAt now (resolved)
+2026-12-08T21:42:15.095Z  Gitea: issue #1 closed at 2026-12-08T21:42:13Z, 2 comments, labels ['alertmanager', 'resolved', 'warning']
+OBS SMOKE OK in 71.3s

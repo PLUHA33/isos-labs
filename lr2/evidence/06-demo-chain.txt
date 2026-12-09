@@ -1,0 +1,9 @@
+$ curl -si 'localhost:8080/api/sharing/demo/chain?text=client'
+HTTP/1.1 200 OK
+Content-Length: 113
+Content-Type: application/json
+Date: Mon, 30 Nov 2026 20:21:19 GMT
+Server: uvicorn
+X-Instance: sharing-service@3429eb147039
+
+{"text":"client -> sharing-service@3429eb147039 -> gallery-service@4520ef8a24b3 -> storage-service@6f6bcbb648fe"}

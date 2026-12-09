@@ -1,0 +1,15 @@
+$ docker compose ps --format 'table {{.Service}}\t{{.Status}}'
+SERVICE              STATUS
+a2a-consumer         Up 30 seconds (healthy)
+a2a-producer         Up 36 seconds (healthy)
+consul               Up 52 seconds (healthy)
+gallery-service      Up 41 seconds (healthy)
+mcp-server           Up 36 seconds (healthy)
+minio                Up 52 seconds (healthy)
+postgres             Up 52 seconds (healthy)
+processing-service   Up 41 seconds (healthy)
+rabbitmq             Up 52 seconds (healthy)
+sharing-service      Up 41 seconds (healthy)
+storage-service      Up 41 seconds (healthy)
+traefik              Up 46 seconds (healthy)
+web                  Up 52 seconds (healthy)

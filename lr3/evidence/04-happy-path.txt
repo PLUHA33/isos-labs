@@ -1,0 +1,35 @@
+$ python scripts/happy_demo.py
+image b948a40d-080f-4b8b-ad70-a6f7810c14af: READY after 0.5s, quota used 0 -> 104949 B
+saga b948a40d-080f-4b8b-ad70-a6f7810c14af: COMPLETED
+  21:01:56.039 STARTED       [19bfcd0ebd1b] quota reserved 104949 B (used 104949), image PENDING, outbox be71217f-d70c-4cee-a68c-48b77e342452
+  21:01:56.089 COMPLETED     [19bfcd0ebd1b] image READY, thumbnail by b3fe97b83d2e
+
+-- gallery: outbox
+ id |   event_type   |               event_id               |  created_at  | published_at | published_by 
+----+----------------+--------------------------------------+--------------+--------------+--------------
+  1 | image.uploaded | be71217f-d70c-4cee-a68c-48b77e342452 | 21:01:56.035 | 21:01:56.05  | 19bfcd0ebd1b
+(1 row)
+
+-- gallery: upload_sagas
+   state   | byte_size | started_at  | updated_at  
+-----------+-----------+-------------+-------------
+ COMPLETED |    104949 | 21:01:56.04 | 21:01:56.09
+(1 row)
+
+-- processing: inbox
+        consumer         |               event_id               |   event_type   | received_at  |  handled_by  
+-------------------------+--------------------------------------+----------------+--------------+--------------
+ processing.image-events | be71217f-d70c-4cee-a68c-48b77e342452 | image.uploaded | 21:01:56.052 | b3fe97b83d2e
+(1 row)
+
+-- processing: outbox
+ id |   event_type    |  created_at  | published_at | published_by 
+----+-----------------+--------------+--------------+--------------
+  1 | image.processed | 21:01:56.052 | 21:01:56.085 | b3fe97b83d2e
+(1 row)
+
+-- gallery: inbox
+       consumer        |               event_id               |   event_type    | received_at  |  handled_by  
+-----------------------+--------------------------------------+-----------------+--------------+--------------
+ gallery.image-results | aed39385-8df4-4c63-989e-279a78e37925 | image.processed | 21:01:56.086 | 19bfcd0ebd1b
+(1 row)

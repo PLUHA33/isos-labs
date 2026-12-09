@@ -1,0 +1,14 @@
+route:
+  receiver: n8n
+  # one notification per alert kind and service; each alert inside keeps its fingerprint
+  group_by: [alertname, service]
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 5m
+
+receivers:
+  - name: n8n
+    webhook_configs:
+      - url: http://n8n:5678/webhook/alertmanager
+        send_resolved: true
+        max_alerts: 20

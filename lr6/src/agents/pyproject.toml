@@ -1,0 +1,19 @@
+[project]
+name = "svitlyna-agents"
+version = "0.1.0"
+description = "A2A producer and consumer agents of Svitlyna"
+requires-python = "==3.12.*"
+dependencies = [
+    "a2a-sdk[http-server]>=1.4",
+    "aio-pika>=9.5",
+    "uvicorn>=0.32",
+    "svitlyna-ai",
+    "svitlyna-common",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+svitlyna-ai = { path = "../libs/svitlyna-ai" }
+svitlyna-common = { path = "../libs/svitlyna-common" }

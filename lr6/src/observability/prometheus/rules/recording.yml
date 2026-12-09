@@ -1,0 +1,90 @@
+# Latency percentiles, throughput and error ratio of the coordinator (Traefik) and the
+# shards (instances of the services), by service and by instance. Windows of 1m at a
+# scrape interval of 10s; /health and /metrics are not measured by the services.
+groups:
+  - name: coordinator
+    rules:
+      - record: gateway:traefik_requests:rate1m
+        expr: sum(rate(traefik_entrypoint_requests_total{entrypoint="web"}[1m]))
+      - record: gateway:traefik_errors:ratio_rate1m
+        expr: |
+          (sum(rate(traefik_entrypoint_requests_total{entrypoint="web", code=~"5.."}[1m])) or vector(0))
+            / gateway:traefik_requests:rate1m
+      - record: gateway:traefik_client_errors:ratio_rate1m
+        expr: |
+          (sum(rate(traefik_entrypoint_requests_total{entrypoint="web", code=~"4.."}[1m])) or vector(0))
+            / gateway:traefik_requests:rate1m
+      - record: gateway:traefik_latency_seconds:p50
+        expr: histogram_quantile(0.50, sum by (le) (rate(traefik_entrypoint_request_duration_seconds_bucket{entrypoint="web"}[1m])))
+      - record: gateway:traefik_latency_seconds:p95
+        expr: histogram_quantile(0.95, sum by (le) (rate(traefik_entrypoint_request_duration_seconds_bucket{entrypoint="web"}[1m])))
+      - record: gateway:traefik_latency_seconds:p99
+        expr: histogram_quantile(0.99, sum by (le) (rate(traefik_entrypoint_request_duration_seconds_bucket{entrypoint="web"}[1m])))
+      # the same as seen by the gateway for each backend (Traefik service = our service)
+      - record: gateway_backend:traefik_requests:rate1m
+        expr: sum by (backend) (label_replace(rate(traefik_service_requests_total[1m]), "backend", "$1", "service", "(.*)@.*"))
+      - record: gateway_backend:traefik_latency_seconds:p99
+        expr: |
+          histogram_quantile(0.99, sum by (backend, le) (
+            label_replace(rate(traefik_service_request_duration_seconds_bucket[1m]), "backend", "$1", "service", "(.*)@.*")))
+
+  - name: shards
+    rules:
+      - record: service:svitlyna_http_requests:rate1m
+        expr: sum by (service) (rate(svitlyna_http_request_duration_seconds_count[1m]))
+      - record: service_instance:svitlyna_http_requests:rate1m
+        expr: sum by (service, instance) (rate(svitlyna_http_request_duration_seconds_count[1m]))
+      - record: service:svitlyna_http_errors:ratio_rate1m
+        expr: |
+          (sum by (service) (rate(svitlyna_http_request_duration_seconds_count{status_class="5xx"}[1m]))
+            or service:svitlyna_http_requests:rate1m * 0)
+            / service:svitlyna_http_requests:rate1m
+      - record: service_instance:svitlyna_http_errors:ratio_rate1m
+        expr: |
+          (sum by (service, instance) (rate(svitlyna_http_request_duration_seconds_count{status_class="5xx"}[1m]))
+            or service_instance:svitlyna_http_requests:rate1m * 0)
+            / service_instance:svitlyna_http_requests:rate1m
+      - record: service:svitlyna_http_client_errors:ratio_rate1m
+        expr: |
+          (sum by (service) (rate(svitlyna_http_request_duration_seconds_count{status_class="4xx"}[1m]))
+            or service:svitlyna_http_requests:rate1m * 0)
+            / service:svitlyna_http_requests:rate1m
+      - record: service:svitlyna_http_latency_seconds:p50
+        expr: histogram_quantile(0.50, sum by (service, le) (rate(svitlyna_http_request_duration_seconds_bucket[1m])))
+      - record: service:svitlyna_http_latency_seconds:p95
+        expr: histogram_quantile(0.95, sum by (service, le) (rate(svitlyna_http_request_duration_seconds_bucket[1m])))
+      - record: service:svitlyna_http_latency_seconds:p99
+        expr: histogram_quantile(0.99, sum by (service, le) (rate(svitlyna_http_request_duration_seconds_bucket[1m])))
+      - record: service_instance:svitlyna_http_latency_seconds:p50
+        expr: histogram_quantile(0.50, sum by (service, instance, le) (rate(svitlyna_http_request_duration_seconds_bucket[1m])))
+      - record: service_instance:svitlyna_http_latency_seconds:p95
+        expr: histogram_quantile(0.95, sum by (service, instance, le) (rate(svitlyna_http_request_duration_seconds_bucket[1m])))
+      - record: service_instance:svitlyna_http_latency_seconds:p99
+        expr: histogram_quantile(0.99, sum by (service, instance, le) (rate(svitlyna_http_request_duration_seconds_bucket[1m])))
+
+  - name: cluster
+    rules:
+      # at least one live instance of every service is expected
+      - record: service:svitlyna_instances:expected_min
+        expr: |
+          label_replace(vector(1), "service", "gallery-service", "", "")
+          or label_replace(vector(1), "service", "storage-service", "", "")
+          or label_replace(vector(1), "service", "processing-service", "", "")
+          or label_replace(vector(1), "service", "sharing-service", "", "")
+      # instances in the Consul catalog (registered, alive or not) and those that answer
+      - record: service:svitlyna_instances:registered
+        expr: count by (service) (up{job="services"})
+      - record: service:svitlyna_instances:up
+        expr: sum by (service) (up{job="services"})
+      - record: queue:rabbitmq_messages:sum
+        expr: sum by (queue) (rabbitmq_queue_messages_ready + rabbitmq_queue_messages_unacked)
+
+  - name: replication-lag
+    rules:
+      # every instance reports the same database value, so max by service
+      - record: service:svitlyna_outbox_lag_seconds:max
+        expr: max by (service) (svitlyna_outbox_lag_seconds)
+      - record: service:svitlyna_outbox_pending_events:max
+        expr: max by (service) (svitlyna_outbox_pending_events)
+      - record: service:svitlyna_saga_oldest_open_seconds:max
+        expr: max by (service) (svitlyna_saga_oldest_open_seconds)

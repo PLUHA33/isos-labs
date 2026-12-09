@@ -1,0 +1,14 @@
+$ python scripts/github_evidence.py
+identity provider: alias github, providerId github, enabled True, syncMode IMPORT, firstBrokerLoginFlowAlias first broker login
+users in realm svitlyna: 3
+
+username:          pluha33
+identity provider: github (GitHub login pluha33)
+created:           2026-12-07 20:44:57 UTC
+email:             p***@g***.com, verified False
+name:              Andrii Varenia
+enabled:           True, required actions -
+gallery (sub 7ac7b195-0934-4dfc-a143-8cdccad143d9): 0 album(s), quota row used 0 B
+active sessions:   1, clients ['svitlyna-web']
+
+users linked to github: 1

@@ -1,0 +1,259 @@
+$ python scripts/incident_report.py executions 100
+execution 1: success, mode webhook, started 2026-12-08T21:41:43.522Z, stopped 2026-12-08T21:41:43.792Z
+  21:41:43.532 Alertmanager webhook       1 ms  1 item(s)
+  21:41:43.534 Alerts to items           26 ms  1 item(s)  ObsSmoked17922 firing gallery-service  fp=25ff55156d6a9cc9
+  21:41:43.561 Open incident issues      45 ms  1 item(s)
+  21:41:43.606 Match by fingerprint       7 ms  1 item(s)  ObsSmoked17922 -> create
+  21:41:43.613 Route by action            6 ms  1 item(s)
+  21:41:43.619 Collect facts             77 ms  1 item(s)  17 facts (alert, alerts, container-events, errors, infrastructure, instances, latency, log, outbox, queues, restarts, routes, startup, summary, up)
+  21:41:43.696 Build request              8 ms  1 item(s)  llm=False (аналіз вимкнено міткою алерту analysis=off), request 9846 chars
+  21:41:43.705 Analysis enabled?          1 ms  1 item(s)
+  21:41:43.706 Compose issue             17 ms  1 item(s)
+  21:41:43.723 Create issue              32 ms  1 item(s)  #1 open
+  21:41:43.755 Label issue               37 ms  2 item(s)
+
+execution 2: success, mode webhook, started 2026-12-08T21:41:43.922Z, stopped 2026-12-08T21:41:44.042Z
+  21:41:43.929 Alertmanager webhook       0 ms  1 item(s)
+  21:41:43.929 Alerts to items            6 ms  1 item(s)  ObsSmoked17922 firing gallery-service  fp=25ff55156d6a9cc9
+  21:41:43.935 Open incident issues      12 ms  1 item(s)
+  21:41:43.947 Match by fingerprint       7 ms  1 item(s)  ObsSmoked17922 -> comment #1
+  21:41:43.954 Route by action            1 ms  1 item(s)
+  21:41:43.955 Comment: still firing     86 ms  1 item(s)  #1
+
+execution 3: success, mode webhook, started 2026-12-08T21:42:13.457Z, stopped 2026-12-08T21:42:13.701Z
+  21:42:13.464 Alertmanager webhook       1 ms  1 item(s)
+  21:42:13.465 Alerts to items            6 ms  1 item(s)  ObsSmoked17922 resolved gallery-service  fp=25ff55156d6a9cc9
+  21:42:13.471 Open incident issues      15 ms  1 item(s)
+  21:42:13.486 Match by fingerprint       6 ms  1 item(s)  ObsSmoked17922 -> resolve #1
+  21:42:13.492 Route by action            1 ms  1 item(s)
+  21:42:13.493 Resolution note            6 ms  1 item(s)
+  21:42:13.499 Comment: resolved        129 ms  1 item(s)  #1
+  21:42:13.628 Close issue               43 ms  1 item(s)  #1 closed
+  21:42:13.671 Label resolved            30 ms  3 item(s)
+
+execution 4: success, mode webhook, started 2026-12-08T21:46:02.173Z, stopped 2026-12-08T21:46:02.464Z
+  21:46:02.180 Alertmanager webhook       0 ms  1 item(s)
+  21:46:02.180 Alerts to items            6 ms  1 item(s)  ObsSmoke312fd1 firing gallery-service  fp=7e0bcced56500e5d
+  21:46:02.186 Open incident issues      13 ms  1 item(s)
+  21:46:02.200 Match by fingerprint       5 ms  1 item(s)  ObsSmoke312fd1 -> create
+  21:46:02.205 Route by action            1 ms  1 item(s)
+  21:46:02.206 Collect facts             96 ms  1 item(s)  16 facts (alert, alerts, container-events, errors, infrastructure, instances, latency, log, outbox, queues, restarts, routes, startup, summary, up)
+  21:46:02.302 Build request             13 ms  1 item(s)  llm=False (аналіз вимкнено міткою алерту analysis=off), request 9409 chars
+  21:46:02.315 Analysis enabled?          1 ms  1 item(s)
+  21:46:02.316 Compose issue             10 ms  1 item(s)
+  21:46:02.327 Create issue             119 ms  1 item(s)  #2 open
+  21:46:02.447 Label issue               17 ms  2 item(s)
+
+execution 5: success, mode webhook, started 2026-12-08T21:46:02.554Z, stopped 2026-12-08T21:46:02.610Z
+  21:46:02.561 Alertmanager webhook       0 ms  1 item(s)
+  21:46:02.561 Alerts to items            6 ms  1 item(s)  ObsSmoke312fd1 firing gallery-service  fp=7e0bcced56500e5d
+  21:46:02.567 Open incident issues      13 ms  1 item(s)
+  21:46:02.580 Match by fingerprint       5 ms  1 item(s)  ObsSmoke312fd1 -> comment #2
+  21:46:02.585 Route by action            1 ms  1 item(s)
+  21:46:02.586 Comment: still firing     24 ms  1 item(s)  #2
+
+execution 6: success, mode webhook, started 2026-12-08T21:46:32.236Z, stopped 2026-12-08T21:46:32.340Z
+  21:46:32.243 Alertmanager webhook       0 ms  1 item(s)
+  21:46:32.243 Alerts to items            5 ms  1 item(s)  ObsSmoke312fd1 resolved gallery-service  fp=7e0bcced56500e5d
+  21:46:32.248 Open incident issues      12 ms  1 item(s)
+  21:46:32.260 Match by fingerprint       6 ms  1 item(s)  ObsSmoke312fd1 -> resolve #2
+  21:46:32.266 Route by action            1 ms  1 item(s)
+  21:46:32.267 Resolution note            4 ms  1 item(s)
+  21:46:32.271 Comment: resolved         24 ms  1 item(s)  #2
+  21:46:32.295 Close issue               27 ms  1 item(s)  #2 closed
+  21:46:32.322 Label resolved            18 ms  3 item(s)
+
+execution 7: success, mode webhook, started 2026-12-08T21:54:30.081Z, stopped 2026-12-08T21:54:31.602Z
+  21:54:30.091 Alertmanager webhook       0 ms  1 item(s)
+  21:54:30.091 Alerts to items            5 ms  1 item(s)  InstanceDown firing processing-service 41af971f1384 fp=47d553fe48f754d2
+  21:54:30.096 Open incident issues      12 ms  1 item(s)
+  21:54:30.108 Match by fingerprint       6 ms  1 item(s)  InstanceDown -> create
+  21:54:30.114 Route by action            1 ms  1 item(s)
+  21:54:30.115 Collect facts             96 ms  1 item(s)  19 facts (alert, alerts, container-events, errors, infrastructure, instances, latency, log, outbox, queues, restarts, routes, startup, summary, up)
+  21:54:30.211 Build request              9 ms  1 item(s)  llm=True, request 10414 chars
+  21:54:30.220 Analysis enabled?          0 ms  1 item(s)
+  21:54:30.220 Ask Gemini              1302 ms  1 item(s)  model gemini-3.5-flash-lite, tokens prompt 2955, output 202, thoughts None, finish STOP
+  21:54:31.522 Validate answer           13 ms  1 item(s)  passed (attempt 1, 4 fact ids, 0 names)
+  21:54:31.535 Retry?                     1 ms  1 item(s)
+  21:54:31.536 Compose issue              8 ms  1 item(s)
+  21:54:31.545 Create issue              38 ms  1 item(s)  #3 open
+  21:54:31.583 Label issue               19 ms  3 item(s)
+
+execution 8: success, mode webhook, started 2026-12-08T21:55:30.086Z, stopped 2026-12-08T21:55:30.272Z
+  21:55:30.095 Alertmanager webhook       0 ms  1 item(s)
+  21:55:30.095 Alerts to items            6 ms  1 item(s)  InstanceDown resolved processing-service 41af971f1384 fp=47d553fe48f754d2
+  21:55:30.101 Open incident issues      79 ms  1 item(s)
+  21:55:30.180 Match by fingerprint       8 ms  1 item(s)  InstanceDown -> resolve #3
+  21:55:30.189 Route by action            0 ms  1 item(s)
+  21:55:30.190 Resolution note            6 ms  1 item(s)
+  21:55:30.196 Comment: resolved         32 ms  1 item(s)  #3
+  21:55:30.228 Close issue               25 ms  1 item(s)  #3 closed
+  21:55:30.253 Label resolved            19 ms  4 item(s)
+
+execution 9: success, mode webhook, started 2026-12-08T21:58:20.676Z, stopped 2026-12-08T21:58:23.140Z
+  21:58:20.699 Alertmanager webhook       1 ms  1 item(s)
+  21:58:20.700 Alerts to items            5 ms  1 item(s)  ServiceHighLatency firing gallery-service  fp=220a6d6a4c666591
+  21:58:20.705 Open incident issues      17 ms  1 item(s)
+  21:58:20.722 Match by fingerprint      15 ms  1 item(s)  ServiceHighLatency -> create
+  21:58:20.737 Route by action            1 ms  1 item(s)
+  21:58:20.738 Collect facts           1042 ms  1 item(s)  17 facts (alert, alerts, container-events, errors, infrastructure, instances, latency, log, outbox, queues, restarts, routes, startup, summary, trace, up)
+  21:58:21.780 Build request              7 ms  1 item(s)  llm=True, request 10265 chars
+  21:58:21.787 Analysis enabled?          0 ms  1 item(s)
+  21:58:21.787 Ask Gemini              1268 ms  1 item(s)  model gemini-3.5-flash-lite, tokens prompt 2947, output 226, thoughts None, finish STOP
+  21:58:23.055 Validate answer           13 ms  1 item(s)  passed (attempt 1, 7 fact ids, 0 names)
+  21:58:23.068 Retry?                     1 ms  1 item(s)
+  21:58:23.069 Compose issue             10 ms  1 item(s)
+  21:58:23.079 Create issue              29 ms  1 item(s)  #4 open
+  21:58:23.108 Label issue               32 ms  3 item(s)
+
+execution 10: success, mode webhook, started 2026-12-08T21:58:20.680Z, stopped 2026-12-08T21:58:23.380Z
+  21:58:20.704 Alertmanager webhook       0 ms  1 item(s)
+  21:58:20.704 Alerts to items           12 ms  1 item(s)  ServiceHighLatency firing sharing-service  fp=63aa2766c727cedb
+  21:58:20.716 Open incident issues      19 ms  1 item(s)
+  21:58:20.736 Match by fingerprint       7 ms  1 item(s)  ServiceHighLatency -> create
+  21:58:20.743 Route by action            1 ms  1 item(s)
+  21:58:20.744 Collect facts           1195 ms  1 item(s)  23 facts (alert, alerts, container-events, errors, infrastructure, instances, latency, log, outbox, queues, restarts, routes, startup, summary, trace, up)
+  21:58:21.939 Build request              8 ms  1 item(s)  llm=True, request 11175 chars
+  21:58:21.947 Analysis enabled?          1 ms  1 item(s)
+  21:58:21.948 Ask Gemini              1361 ms  1 item(s)  model gemini-3.5-flash-lite, tokens prompt 3360, output 222, thoughts None, finish STOP
+  21:58:23.310 Validate answer           13 ms  1 item(s)  passed (attempt 1, 6 fact ids, 0 names)
+  21:58:23.323 Retry?                     0 ms  1 item(s)
+  21:58:23.323 Compose issue              7 ms  1 item(s)
+  21:58:23.330 Create issue              29 ms  1 item(s)  #6 open
+  21:58:23.360 Label issue               20 ms  3 item(s)
+
+execution 11: success, mode webhook, started 2026-12-08T21:58:20.684Z, stopped 2026-12-08T21:58:23.371Z
+  21:58:20.714 Alertmanager webhook       0 ms  1 item(s)
+  21:58:20.714 Alerts to items           12 ms  1 item(s)  GatewayHighLatency firing traefik  fp=76fdcb19732d10d8
+  21:58:20.726 Open incident issues      19 ms  1 item(s)
+  21:58:20.745 Match by fingerprint      15 ms  1 item(s)  GatewayHighLatency -> create
+  21:58:20.761 Route by action            0 ms  1 item(s)
+  21:58:20.761 Collect facts           1102 ms  1 item(s)  19 facts (alert, alerts, container-events, errors, infrastructure, instances, latency, log, outbox, queues, restarts, startup, summary, trace, up)
+  21:58:21.863 Build request              9 ms  1 item(s)  llm=True, request 10421 chars
+  21:58:21.873 Analysis enabled?          0 ms  1 item(s)
+  21:58:21.873 Ask Gemini              1387 ms  1 item(s)  model gemini-3.5-flash-lite, tokens prompt 3020, output 229, thoughts None, finish STOP
+  21:58:23.260 Validate answer            9 ms  1 item(s)  passed (attempt 1, 6 fact ids, 0 names)
+  21:58:23.270 Retry?                     0 ms  1 item(s)
+  21:58:23.270 Compose issue              8 ms  1 item(s)
+  21:58:23.278 Create issue              38 ms  1 item(s)  #5 open
+  21:58:23.316 Label issue               55 ms  3 item(s)
+
+execution 12: success, mode webhook, started 2026-12-08T21:59:50.696Z, stopped 2026-12-08T21:59:51.082Z
+  21:59:50.724 Alertmanager webhook       0 ms  1 item(s)
+  21:59:50.724 Alerts to items            9 ms  1 item(s)  ServiceHighLatency resolved sharing-service  fp=63aa2766c727cedb
+  21:59:50.734 Open incident issues      25 ms  3 item(s)
+  21:59:50.759 Match by fingerprint      15 ms  1 item(s)  ServiceHighLatency -> resolve #6
+  21:59:50.774 Route by action            1 ms  1 item(s)
+  21:59:50.776 Resolution note           13 ms  1 item(s)
+  21:59:50.789 Comment: resolved        221 ms  1 item(s)  #6
+  21:59:51.011 Close issue               40 ms  1 item(s)  #6 closed
+  21:59:51.051 Label resolved            31 ms  4 item(s)
+
+execution 13: success, mode webhook, started 2026-12-08T21:59:50.703Z, stopped 2026-12-08T21:59:51.009Z
+  21:59:50.729 Alertmanager webhook       1 ms  1 item(s)
+  21:59:50.730 Alerts to items           19 ms  1 item(s)  GatewayHighLatency resolved traefik  fp=76fdcb19732d10d8
+  21:59:50.749 Open incident issues      31 ms  3 item(s)
+  21:59:50.781 Match by fingerprint      20 ms  1 item(s)  GatewayHighLatency -> resolve #5
+  21:59:50.802 Route by action            1 ms  1 item(s)
+  21:59:50.803 Resolution note            8 ms  1 item(s)
+  21:59:50.811 Comment: resolved         62 ms  1 item(s)  #5
+  21:59:50.874 Close issue               78 ms  1 item(s)  #5 closed
+  21:59:50.953 Label resolved            56 ms  4 item(s)
+
+execution 14: success, mode webhook, started 2026-12-08T21:59:50.707Z, stopped 2026-12-08T21:59:51.124Z
+  21:59:50.743 Alertmanager webhook       0 ms  1 item(s)
+  21:59:50.743 Alerts to items           17 ms  1 item(s)  ServiceHighLatency resolved gallery-service  fp=220a6d6a4c666591
+  21:59:50.760 Open incident issues      24 ms  3 item(s)
+  21:59:50.785 Match by fingerprint      19 ms  1 item(s)  ServiceHighLatency -> resolve #4
+  21:59:50.804 Route by action            2 ms  1 item(s)
+  21:59:50.806 Resolution note           10 ms  1 item(s)
+  21:59:50.817 Comment: resolved        110 ms  1 item(s)  #4
+  21:59:50.927 Close issue              164 ms  1 item(s)  #4 closed
+  21:59:51.091 Label resolved            32 ms  4 item(s)
+
+execution 15: success, mode webhook, started 2026-12-08T22:03:26.996Z, stopped 2026-12-08T22:03:28.144Z
+  22:03:27.004 Alertmanager webhook       0 ms  1 item(s)
+  22:03:27.004 Alerts to items            5 ms  1 item(s)  ObsSmoke73b90a firing gallery-service  fp=02385437e92ebeec
+  22:03:27.009 Open incident issues      14 ms  1 item(s)
+  22:03:27.023 Match by fingerprint       5 ms  1 item(s)  ObsSmoke73b90a -> create
+  22:03:27.028 Route by action            1 ms  1 item(s)
+  22:03:27.029 Collect facts           1054 ms  1 item(s)  16 facts (alert, alerts, container-events, errors, infrastructure, instances, latency, log, outbox, queues, restarts, routes, startup, summary, up)
+  22:03:28.083 Build request              8 ms  1 item(s)  llm=False (аналіз вимкнено міткою алерту analysis=off), request 9408 chars
+  22:03:28.091 Analysis enabled?          0 ms  1 item(s)
+  22:03:28.091 Compose issue              8 ms  1 item(s)
+  22:03:28.099 Create issue              26 ms  1 item(s)  #7 open
+  22:03:28.125 Label issue               19 ms  2 item(s)
+
+execution 16: success, mode webhook, started 2026-12-08T22:03:29.343Z, stopped 2026-12-08T22:03:29.433Z
+  22:03:29.349 Alertmanager webhook       0 ms  1 item(s)
+  22:03:29.349 Alerts to items            9 ms  1 item(s)  ObsSmoke73b90a firing gallery-service  fp=02385437e92ebeec
+  22:03:29.358 Open incident issues      29 ms  1 item(s)
+  22:03:29.387 Match by fingerprint       7 ms  1 item(s)  ObsSmoke73b90a -> comment #7
+  22:03:29.394 Route by action            1 ms  1 item(s)
+  22:03:29.395 Comment: still firing     38 ms  1 item(s)  #7
+
+execution 17: success, mode webhook, started 2026-12-08T22:03:56.999Z, stopped 2026-12-08T22:03:57.135Z
+  22:03:57.007 Alertmanager webhook       1 ms  1 item(s)
+  22:03:57.008 Alerts to items            5 ms  1 item(s)  ObsSmoke73b90a resolved gallery-service  fp=02385437e92ebeec
+  22:03:57.013 Open incident issues      17 ms  1 item(s)
+  22:03:57.030 Match by fingerprint       7 ms  1 item(s)  ObsSmoke73b90a -> resolve #7
+  22:03:57.037 Route by action            2 ms  1 item(s)
+  22:03:57.039 Resolution note            6 ms  1 item(s)
+  22:03:57.045 Comment: resolved         33 ms  1 item(s)  #7
+  22:03:57.079 Close issue               33 ms  1 item(s)  #7 closed
+  22:03:57.112 Label resolved            23 ms  3 item(s)
+
+execution 18: success, mode webhook, started 2026-12-08T22:05:30.057Z, stopped 2026-12-08T22:05:31.732Z
+  22:05:30.066 Alertmanager webhook       1 ms  1 item(s)
+  22:05:30.067 Alerts to items            6 ms  1 item(s)  InfrastructureDown firing rabbitmq rabbitmq:15692 fp=f7bcc64d549f5c05
+  22:05:30.073 Open incident issues      21 ms  1 item(s)
+  22:05:30.094 Match by fingerprint       8 ms  1 item(s)  InfrastructureDown -> create
+  22:05:30.102 Route by action            1 ms  1 item(s)
+  22:05:30.103 Collect facts             80 ms  1 item(s)  15 facts (alert, alerts, container-events, errors, infrastructure, instances, latency, log, outbox, queues, restarts, summary)
+  22:05:30.183 Build request              9 ms  1 item(s)  llm=True, request 9616 chars
+  22:05:30.192 Analysis enabled?          0 ms  1 item(s)
+  22:05:30.192 Ask Gemini              1434 ms  1 item(s)  model gemini-3.5-flash-lite, tokens prompt 2855, output 188, thoughts None, finish STOP
+  22:05:31.626 Validate answer           21 ms  1 item(s)  passed (attempt 1, 6 fact ids, 0 names)
+  22:05:31.647 Retry?                     1 ms  1 item(s)
+  22:05:31.648 Compose issue             16 ms  1 item(s)
+  22:05:31.664 Create issue              40 ms  1 item(s)  #8 open
+  22:05:31.704 Label issue               27 ms  3 item(s)
+
+execution 19: success, mode webhook, started 2026-12-08T22:06:15.217Z, stopped 2026-12-08T22:06:18.037Z
+  22:06:15.228 Alertmanager webhook       0 ms  1 item(s)
+  22:06:15.228 Alerts to items            7 ms  1 item(s)  OutboxLag firing gallery-service  fp=46a89f98481627d0
+  22:06:15.235 Open incident issues     110 ms  1 item(s)
+  22:06:15.345 Match by fingerprint       7 ms  1 item(s)  OutboxLag -> create
+  22:06:15.352 Route by action            1 ms  1 item(s)
+  22:06:15.353 Collect facts           1139 ms  1 item(s)  21 facts (alert, alerts, container-events, errors, infrastructure, instances, latency, log, outbox, queues, restarts, routes, startup, summary, up)
+  22:06:16.492 Build request              9 ms  1 item(s)  llm=True, request 10917 chars
+  22:06:16.501 Analysis enabled?          1 ms  1 item(s)
+  22:06:16.502 Ask Gemini              1383 ms  1 item(s)  model gemini-3.5-flash-lite, tokens prompt 3186, output 229, thoughts None, finish STOP
+  22:06:17.886 Validate answer           15 ms  1 item(s)  passed (attempt 1, 9 fact ids, 0 names)
+  22:06:17.901 Retry?                     1 ms  1 item(s)
+  22:06:17.902 Compose issue             15 ms  1 item(s)
+  22:06:17.917 Create issue              88 ms  1 item(s)  #9 open
+  22:06:18.005 Label issue               32 ms  3 item(s)
+
+execution 20: success, mode webhook, started 2026-12-08T22:07:00.064Z, stopped 2026-12-08T22:07:00.279Z
+  22:07:00.081 Alertmanager webhook       1 ms  1 item(s)
+  22:07:00.082 Alerts to items            8 ms  1 item(s)  InfrastructureDown resolved rabbitmq rabbitmq:15692 fp=f7bcc64d549f5c05
+  22:07:00.090 Open incident issues      26 ms  2 item(s)
+  22:07:00.116 Match by fingerprint      11 ms  1 item(s)  InfrastructureDown -> resolve #8
+  22:07:00.127 Route by action            2 ms  1 item(s)
+  22:07:00.129 Resolution note           10 ms  1 item(s)
+  22:07:00.140 Comment: resolved         54 ms  1 item(s)  #8
+  22:07:00.194 Close issue               43 ms  1 item(s)  #8 closed
+  22:07:00.237 Label resolved            42 ms  4 item(s)
+
+execution 21: success, mode webhook, started 2026-12-08T22:07:45.220Z, stopped 2026-12-08T22:07:45.478Z
+  22:07:45.275 Alertmanager webhook       0 ms  1 item(s)
+  22:07:45.275 Alerts to items            8 ms  1 item(s)  OutboxLag resolved gallery-service  fp=46a89f98481627d0
+  22:07:45.283 Open incident issues      82 ms  1 item(s)
+  22:07:45.365 Match by fingerprint       6 ms  1 item(s)  OutboxLag -> resolve #9
+  22:07:45.371 Route by action            1 ms  1 item(s)
+  22:07:45.372 Resolution note            6 ms  1 item(s)
+  22:07:45.378 Comment: resolved         38 ms  1 item(s)  #9
+  22:07:45.416 Close issue               38 ms  1 item(s)  #9 closed
+  22:07:45.455 Label resolved            23 ms  4 item(s)
+

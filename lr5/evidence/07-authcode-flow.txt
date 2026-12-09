@@ -1,0 +1,89 @@
+$ python scripts/authcode_demo.py
+=== OIDC discovery
+  issuer:
+    host (localhost:8180):   http://localhost:8180/realms/svitlyna
+    compose (keycloak:8080): http://localhost:8180/realms/svitlyna
+  authorization_endpoint:
+    host (localhost:8180):   http://localhost:8180/realms/svitlyna/protocol/openid-connect/auth
+    compose (keycloak:8080): http://localhost:8180/realms/svitlyna/protocol/openid-connect/auth
+  token_endpoint:
+    host (localhost:8180):   http://localhost:8180/realms/svitlyna/protocol/openid-connect/token
+    compose (keycloak:8080): http://keycloak:8080/realms/svitlyna/protocol/openid-connect/token
+  jwks_uri:
+    host (localhost:8180):   http://localhost:8180/realms/svitlyna/protocol/openid-connect/certs
+    compose (keycloak:8080): http://keycloak:8080/realms/svitlyna/protocol/openid-connect/certs
+  end_session_endpoint:
+    host (localhost:8180):   http://localhost:8180/realms/svitlyna/protocol/openid-connect/logout
+    compose (keycloak:8080): http://localhost:8180/realms/svitlyna/protocol/openid-connect/logout
+  code_challenge_methods_supported:
+    host (localhost:8180):   ['plain', 'S256']
+    compose (keycloak:8080): ['plain', 'S256']
+  grant_types_supported:
+    host (localhost:8180):   ['authorization_code', 'client_credentials', 'implicit', 'password', 'refresh_token', 'urn:ietf:params:oauth:grant-type:device_code', 'urn:ietf:params:oauth:grant-type:jwt-bearer', 'urn:ietf:params:oauth:grant-type:token-exchange', 'urn:ietf:params:oauth:grant-type:uma-ticket', 'urn:openid:params:grant-type:ciba']
+    compose (keycloak:8080): ['authorization_code', 'client_credentials', 'implicit', 'password', 'refresh_token', 'urn:ietf:params:oauth:grant-type:device_code', 'urn:ietf:params:oauth:grant-type:jwt-bearer', 'urn:ietf:params:oauth:grant-type:token-exchange', 'urn:ietf:params:oauth:grant-type:uma-ticket', 'urn:openid:params:grant-type:ciba']
+
+=== Authorization Code flow with PKCE, client svitlyna-web (public, no secret)
+  1. GET http://localhost:8180/realms/svitlyna/protocol/openid-connect/auth?response_type=code&client_id=svitlyna-web&redirect_uri=http%3A%2F%2Flocalhost%3A8080%2F&scope=openid+gallery%3Aread+gallery%3Awrite+gallery%3Adelete+share%3Amanage&state=JVzEEdq7rToWlShfIYWpdQ&nonce=HM4RpAuN_ZorHurkeQyNtQ&code_challenge=GKw-jxxZxxUNicsqRsLf-XgvZlz8-RByfYBLkZHKztY&code_challenge_method=S256
+     code_verifier (kept by the client) = ThoR9GpadQGioiAjoFn__Im9VTxDwNZvTs-giD3ZRlSTXvK26MWCjsnmweptF9b2
+     code_challenge = BASE64URL(SHA256(verifier)) = GKw-jxxZxxUNicsqRsLf-XgvZlz8-RByfYBLkZHKztY
+     <- 200 text/html;charset=utf-8, login page of Keycloak, form action http://localhost:8180/realms/svitlyna/login-actions/authenticate?session_code=md07X1bv2keM..., identity providers on the page: ['github']
+  2. POST <form action> username=alice password=*** (the browser submits the form)
+     <- 302 Location: http://localhost:8080/?state=JVzEEdq7rToWlShfIYWpdQ&session_...
+  3. redirect to http://localhost:8080/ with code=babf3542-a5a6-4b0b... state=JVzEEdq7rToWlShfIYWpdQ
+     state equals the one sent in step 1
+  4. POST http://localhost:8180/realms/svitlyna/protocol/openid-connect/token grant_type=authorization_code code=... redirect_uri=http://localhost:8080/ client_id=svitlyna-web code_verifier=... (public client, no secret)
+     <- 200 keys ['access_token', 'expires_in', 'id_token', 'not-before-policy', 'refresh_expires_in', 'refresh_token', 'scope', 'session_state', 'token_type'], token_type Bearer, expires_in 300, scope 'openid gallery:delete gallery:read profile gallery:write share:manage'
+     nonce in the ID token equals the one sent in step 1
+
+access token: eyJhbGciOiJSUzI1NiIsInR5...bWUiOiJhbGljZSJ9.fFGWDOhPQO...(signature cut)
+  header  {"alg": "RS256", "typ": "JWT", "kid": "USQQJjyV9K1X3ueaCyWIq3iEyEGnox9a9EGj5bUndfs"}
+  payload {
+            "exp": 1796676176,
+            "iat": 1796675876,
+            "auth_time": 1796675876,
+            "jti": "onrtac:968afe3d-b987-5493-d165-ec2cd91149b2",
+            "iss": "http://localhost:8180/realms/svitlyna",
+            "aud": [
+              "gallery-service",
+              "sharing-service"
+            ],
+            "sub": "d93aaa7d-e6f0-4e34-aaf3-4ef0fd74a8ce",
+            "typ": "Bearer",
+            "azp": "svitlyna-web",
+            "sid": "koZmnB3-tEiCyw4kVfozAVeg",
+            "scope": "openid gallery:delete gallery:read profile gallery:write share:manage",
+            "preferred_username": "alice"
+          }
+
+ID token: eyJhbGciOiJSUzI1NiIsInR5...1lIjoiYWxpY2UifQ.qEt72NCzYC...(signature cut)
+  header  {"alg": "RS256", "typ": "JWT", "kid": "USQQJjyV9K1X3ueaCyWIq3iEyEGnox9a9EGj5bUndfs"}
+  payload {
+            "exp": 1796676176,
+            "iat": 1796675876,
+            "auth_time": 1796675876,
+            "jti": "203e060a-120a-d623-c56b-ee235e108ded",
+            "iss": "http://localhost:8180/realms/svitlyna",
+            "aud": "svitlyna-web",
+            "sub": "d93aaa7d-e6f0-4e34-aaf3-4ef0fd74a8ce",
+            "typ": "ID",
+            "azp": "svitlyna-web",
+            "nonce": "HM4RpAuN_ZorHurkeQyNtQ",
+            "sid": "koZmnB3-tEiCyw4kVfozAVeg",
+            "at_hash": "ADDO_cwb5iIyMI3fD46a3w",
+            "name": "Alice Test",
+            "preferred_username": "alice"
+          }
+
+refresh token: eyJhbGciOiJIUzUxMiIsInR5...I6ImRlZmF1bHQifQ.xghJFCa-jz...(signature cut), refresh_expires_in 1800 s
+
+=== the access token at the API
+  GET /api/gallery/quota -> 200 {"owner":"d93aaa7d-e6f0-4e34-aaf3-4ef0fd74a8ce","limit_bytes":52428800,"used_bytes":786971}  (gallery-service@fe6d899979c7)
+
+=== refresh token grant (what the page does shortly before the access token expires)
+  -> 200, new access token: jti onrtrt:8f10a86e-0b86-1330-2a5a-3a878a227e04 (was onrtac:968afe3d-b987-5493-d165-ec2cd91149b2), iat 1796675876 (was 1796675876), same sid True, scope 'openid gallery:delete gallery:read profile gallery:write share:manage'
+
+=== the same code a second time
+  -> 400 {'error': 'invalid_grant', 'error_description': 'Code not valid'}
+
+=== a fresh code with a wrong code_verifier (an intercepted code is useless without it)
+  -> 400 {'error': 'invalid_grant', 'error_description': 'PKCE verification failed: Code mismatch'}

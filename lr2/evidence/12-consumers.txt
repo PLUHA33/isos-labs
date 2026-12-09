@@ -1,0 +1,15 @@
+$ docker compose logs --no-log-prefix processing-service | grep 'thumbnail for' | sort | tail -9
+2026-11-30 20:21:47,107 INFO [7ddb305eb1d9] processing-service: thumbnail for 15eeaa3c-00d9-417a-a448-4261604ff258 done (image.uploaded, 640x480)
+2026-11-30 20:21:47,188 INFO [9a4c95320548] processing-service: thumbnail for 258b1054-c970-49c6-a341-da7c052dd7cd done (image.uploaded, 640x480)
+2026-11-30 20:21:47,260 INFO [b722895361ee] processing-service: thumbnail for a56ab067-332f-4129-bb3c-38bf9f18753f done (image.uploaded, 640x480)
+2026-11-30 20:21:47,334 INFO [7ddb305eb1d9] processing-service: thumbnail for 291f0cb3-bf8a-42fc-9c45-47d0b955c68d done (image.uploaded, 640x480)
+2026-11-30 20:21:47,412 INFO [9a4c95320548] processing-service: thumbnail for 8868f29c-7547-4e25-bef8-47a00867fb5b done (image.uploaded, 640x480)
+2026-11-30 20:21:47,509 INFO [b722895361ee] processing-service: thumbnail for e85580f6-8245-4e49-9cc4-09d85241f3fe done (image.uploaded, 640x480)
+2026-11-30 20:21:47,592 INFO [7ddb305eb1d9] processing-service: thumbnail for 48ea8ef8-c845-4ea7-8ced-8e79d66ce6b2 done (image.uploaded, 640x480)
+2026-11-30 20:21:47,661 INFO [9a4c95320548] processing-service: thumbnail for 100b33ff-4143-40eb-b00f-b10cd2d0f53b done (image.uploaded, 640x480)
+2026-11-30 20:21:47,741 INFO [b722895361ee] processing-service: thumbnail for c4ff80ee-1355-485a-addd-14c0185dd326 done (image.uploaded, 640x480)
+$ docker compose exec rabbitmq rabbitmqctl -q list_queues name messages consumers
+name	messages	consumers
+processing.image-events	0	3
+gallery.image-results	0	3
+sharing.image-deleted	0	2

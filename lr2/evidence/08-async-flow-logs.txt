@@ -1,0 +1,12 @@
+$ docker compose logs --no-log-prefix gallery-service processing-service storage-service sharing-service | grep -E '829e0e18-d721-4ddd-a746-f489d1694d07|published' | sort
+2026-11-30 20:21:17,959 INFO [6f6bcbb648fe] storage-service: stored originals/829e0e18-d721-4ddd-a746-f489d1694d07.png (104961 bytes)
+2026-11-30 20:21:17,964 INFO [4520ef8a24b3] svitlyna_common.events: published image.uploaded 3b2c9c78-68ab-4a75-9d84-a58f2a57cfb1
+2026-11-30 20:21:17,984 INFO [6f6bcbb648fe] storage-service: stored thumbs/829e0e18-d721-4ddd-a746-f489d1694d07.jpg (5763 bytes)
+2026-11-30 20:21:17,986 INFO [7ddb305eb1d9] processing-service: thumbnail for 829e0e18-d721-4ddd-a746-f489d1694d07 done (image.uploaded, 800x600)
+2026-11-30 20:21:17,986 INFO [7ddb305eb1d9] svitlyna_common.events: published image.processed 8daf7889-6f2e-4054-981a-e40e33e5d62d
+2026-11-30 20:21:17,989 INFO [4520ef8a24b3] gallery-service: image 829e0e18-d721-4ddd-a746-f489d1694d07 is READY (processed by 7ddb305eb1d9)
+2026-11-30 20:21:18,524 INFO [6f6bcbb648fe] storage-service: deleted originals/829e0e18-d721-4ddd-a746-f489d1694d07.png
+2026-11-30 20:21:18,525 INFO [4520ef8a24b3] svitlyna_common.events: published image.deleted 5944f78c-edd7-4982-95d5-df1ac605ab57
+2026-11-30 20:21:18,528 INFO [6f6bcbb648fe] storage-service: deleted thumbs/829e0e18-d721-4ddd-a746-f489d1694d07.jpg
+2026-11-30 20:21:18,528 INFO [7ddb305eb1d9] processing-service: removed thumbnail of deleted image 829e0e18-d721-4ddd-a746-f489d1694d07
+2026-11-30 20:21:18,529 INFO [3429eb147039] sharing-service: image 829e0e18-d721-4ddd-a746-f489d1694d07 deleted, revoked 1 link(s)

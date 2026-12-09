@@ -1,0 +1,108 @@
+$ python scripts/scopes_demo.py
+=== 1. endpoint, service, required scope (from the routes of the running containers)
+method path through the gateway                            service          scope
+GET    /api/gallery/health                                 gallery-service  none, open
+GET    /api/gallery/quota                                  gallery-service  gallery:read
+GET    /api/gallery/albums                                 gallery-service  gallery:read
+POST   /api/gallery/albums                                 gallery-service  gallery:write
+GET    /api/gallery/albums/{album_id}/images               gallery-service  gallery:read
+POST   /api/gallery/albums/{album_id}/images               gallery-service  gallery:write
+GET    /api/gallery/images/{image_id}/saga                 gallery-service  gallery:read
+GET    /api/gallery/images/{image_id}                      gallery-service  gallery:read
+PATCH  /api/gallery/images/{image_id}                      gallery-service  gallery:write
+POST   /api/gallery/images/{image_id}/reprocess            gallery-service  gallery:write
+DELETE /api/gallery/images/{image_id}                      gallery-service  gallery:delete
+GET    /api/gallery/images/{image_id}/content              gallery-service  gallery:read
+GET    /api/gallery/internal/images/{image_id}             gallery-service  gallery:read-any
+GET    /api/gallery/internal/images/{image_id}/content     gallery-service  gallery:read-any
+GET    /api/gallery/demo/chain                             gallery-service  gallery:read-any
+GET    /api/sharing/health                                 sharing-service  none, open
+POST   /api/sharing/links                                  sharing-service  share:manage
+GET    /api/sharing/links                                  sharing-service  share:manage
+DELETE /api/sharing/links/{token}                          sharing-service  share:manage
+GET    /s/{token}                                          sharing-service  none, public link
+GET    /api/sharing/demo/chain                             sharing-service  share:manage
+GET    /api/storage/health                                 storage-service  none, open
+PUT    /api/storage/objects/{bucket}/{key:path}            storage-service  storage:write
+GET    /api/storage/objects/{bucket}/{key:path}            storage-service  storage:read
+DELETE /api/storage/objects/{bucket}/{key:path}            storage-service  storage:write
+GET    /api/storage/demo/chain                             storage-service  storage:read
+storage-service is routed by the gateway for GET only; PUT and DELETE are reachable only inside the compose network
+
+=== 2. client, granted scopes (Keycloak admin REST API, realm svitlyna)
+svitlyna-web: public, flows: authorization code
+    default scopes:  basic, profile
+    optional scopes: gallery:delete, gallery:read, gallery:write, share:manage
+    redirectUris ['http://localhost:8080/'], webOrigins ['http://localhost:8080'], pkce S256, post logout http://localhost:8080/
+svc-gallery: confidential, flows: client credentials
+    default scopes:  basic, storage:read, storage:write
+    optional scopes: -
+svc-processing: confidential, flows: client credentials
+    default scopes:  basic, storage:read, storage:write
+    optional scopes: -
+svc-sharing: confidential, flows: client credentials
+    default scopes:  basic, gallery:read-any
+    optional scopes: -
+svc-mcp: confidential, flows: client credentials
+    default scopes:  basic, gallery:read, gallery:write, share:manage
+    optional scopes: -
+svc-agents: confidential, flows: client credentials
+    default scopes:  basic, gallery:read, gallery:write
+    optional scopes: -
+svc-assistant: confidential, flows: client credentials
+    default scopes:  basic, gallery:delete, gallery:read, gallery:write, share:manage
+    optional scopes: -
+svc-inspect: confidential, flows: client credentials
+    default scopes:  basic, storage:read
+    optional scopes: -
+test-short-lived: confidential, flows: client credentials
+    default scopes:  basic, gallery:read
+    optional scopes: -
+    access.token.lifespan 10 s
+
+=== 3. client scope, audience added by its mapper
+  gallery:delete     aud gallery-service   Delete own images (gallery-service)
+  gallery:read       aud gallery-service   Read own albums, images, upload sagas and quota (gallery-service)
+  gallery:read-any   aud gallery-service   Read owner, status and content of any image by id; for sharing-service, which checks access itself
+  gallery:write      aud gallery-service   Create albums, upload, rotate, rename and reprocess own images (gallery-service)
+  share:manage       aud sharing-service   Create, list and revoke public links to own images (sharing-service)
+  storage:read       aud storage-service   Read binary objects (storage-service)
+  storage:write      aud storage-service   Store and delete binary objects (storage-service)
+
+=== 4. in practice
+alice, token requested with scope 'openid gallery:read': scope 'openid gallery:read profile', aud 'gallery-service'
+  read
+    GET /api/gallery/albums -> 200  [{"id":"23ed96e6-78a4-423d-80a0-a99276aae071","title":"Smoke test","created_at":"2026-12-0
+  write
+    POST /api/gallery/albums -> 403  Bearer realm="svitlyna", error="insufficient_scope", error_description="scope gallery:write is required", scope="gallery:write"
+  share (token not addressed to sharing-service)
+    POST /api/sharing/links -> 401  Bearer realm="svitlyna", error="invalid_token", error_description="token is not issued for sharing-service"
+  same with the full token of the page
+    POST /api/sharing/links -> 201  {"token":"9r1135M6OCZC3ElnmjhwKw","url":"/s/9r1135M6OCZC3ElnmjhwKw","image_id":"9ad45707-e
+
+web client asks for a scope it does not have (storage:write):
+  1. GET http://localhost:8180/realms/svitlyna/protocol/openid-connect/auth?response_type=code&client_id=svitlyna-web&redirect_uri=http%3A%2F%2Flocalhost%3A8080%2F&scope=openid+gallery%3Aread+storage%3Awrite&state=OKDv3rw9c2w4M767D2VVtg&nonce=Alfb5kcalpXdEIEleTCQdA&code_challenge=7_InZ03NHtRFVoEGzmDfhkfV0SSpIWwm4ZaofV02ZMM&code_challenge_method=S256
+     code_verifier (kept by the client) = ar0nU9rigWks08CVYuXSHWchgOzUzia6FLIkcjbzEZLfcOgLzCqGuUWQ4oa3DYPG
+     code_challenge = BASE64URL(SHA256(verifier)) = 7_InZ03NHtRFVoEGzmDfhkfV0SSpIWwm4ZaofV02ZMM
+     <- 302 Location: http://localhost:8080/?error=invalid_scope&error_description=Invalid+scopes%3A+openid+gallery%3Aread+storage%3Awrite&state=OKDv3rw9c2w4M767D2VVtg&iss=http%3A%2F%2Flocalhost%3A8180%2Frealms%2Fsvitlyna
+  refused by Keycloak: invalid_scope: Invalid scopes: openid gallery:read storage:write
+
+service clients outside their scopes:
+  svc-processing: scope 'storage:write storage:read', aud 'storage-service'
+  svc-sharing: scope 'gallery:read-any', aud 'gallery-service'
+  svc-mcp: scope 'gallery:read gallery:write share:manage', aud ['gallery-service', 'sharing-service']
+  svc-inspect: scope 'storage:read', aud 'storage-service'
+  svc-processing creates a public link
+    POST /api/sharing/links -> 401  Bearer realm="svitlyna", error="invalid_token", error_description="token is not issued for sharing-service"
+  svc-sharing lists albums (needs gallery:read, has gallery:read-any)
+    GET /api/gallery/albums -> 403  Bearer realm="svitlyna", error="insufficient_scope", error_description="scope gallery:read is required", scope="gallery:read"
+  svc-sharing reads any image by id (what /s/<token> needs)
+    GET /api/gallery/internal/images/9ad45707-e0b0-4b49-af3d-ec750fdb7563 -> 200  {"id":"9ad45707-e0b0-4b49-af3d-ec750fdb7563","album_id":"306c69df-d5f4-4f59-9b93-5caee65fb
+  alice calls the same internal endpoint
+    GET /api/gallery/internal/images/9ad45707-e0b0-4b49-af3d-ec750fdb7563 -> 403  Bearer realm="svitlyna", error="insufficient_scope", error_description="scope gallery:read-any is required", scope="gallery:read-any"
+  svc-mcp deletes its own image (no gallery:delete)
+    DELETE /api/gallery/images/2a4d175a-b03b-4e32-a770-0fb272301ed4 -> 403  Bearer realm="svitlyna", error="insufficient_scope", error_description="scope gallery:delete is required", scope="gallery:delete"
+  svc-inspect reads a thumbnail from storage (storage:read)
+    GET /api/storage/objects/thumbs/9ad45707-e0b0-4b49-af3d-ec750fdb7563.jpg -> 200  image/jpeg, 3700 bytes
+  alice reads the same object from storage (her token has no storage scope)
+    GET /api/storage/objects/thumbs/9ad45707-e0b0-4b49-af3d-ec750fdb7563.jpg -> 401  Bearer realm="svitlyna", error="invalid_token", error_description="token is not issued for storage-service"

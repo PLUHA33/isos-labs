@@ -1,0 +1,25 @@
+$ python scripts/isolation_demo.py
+alice: sub d93aaa7d-e6f0-4e34-aaf3-4ef0fd74a8ce
+bob: sub 2ab69575-240c-4226-9f87-9a4663e69cea
+alice: album e5f7b9ca-851f-45ab-975d-dde10cc40554, image eeab5a0b-e69e-4247-bd26-90f984d3b5d9 READY, link /s/87MIUKFiGnKH01jE5Hl6Rw
+
+alice sees 8 album(s), quota owner d93aaa7d-e6f0-4e34-aaf3-4ef0fd74a8ce, used 977186 B
+bob sees albums [], quota owner 2ab69575-240c-4226-9f87-9a4663e69cea, used 0 B
+
+bob on the resources of alice:
+  POST   /api/gallery/albums/e5f7b9ca-851f-45ab-975d-dde10cc40554/images (a real PNG)   -> 404 {"detail":"album not found"}
+  GET    /api/gallery/albums/e5f7b9ca-851f-45ab-975d-dde10cc40554/images                -> 404 {"detail":"album not found"}
+  GET    /api/gallery/images/eeab5a0b-e69e-4247-bd26-90f984d3b5d9                       -> 404 {"detail":"image not found"}
+  GET    /api/gallery/images/eeab5a0b-e69e-4247-bd26-90f984d3b5d9/content?variant=thumbnail -> 404 {"detail":"image not found"}
+  GET    /api/gallery/images/eeab5a0b-e69e-4247-bd26-90f984d3b5d9/saga                  -> 404 {"detail":"saga not found"}
+  PATCH  /api/gallery/images/eeab5a0b-e69e-4247-bd26-90f984d3b5d9                       -> 404 {"detail":"image not found"}
+  POST   /api/gallery/images/eeab5a0b-e69e-4247-bd26-90f984d3b5d9/reprocess             -> 404 {"detail":"image not found"}
+  DELETE /api/gallery/images/eeab5a0b-e69e-4247-bd26-90f984d3b5d9                       -> 404 {"detail":"image not found"}
+  POST   /api/sharing/links                                                             -> 404 {"detail":"image not found"}
+  GET    /api/sharing/links?image_id=eeab5a0b-e69e-4247-bd26-90f984d3b5d9               -> 200 []
+  DELETE /api/sharing/links/87MIUKFiGnKH01jE5Hl6Rw                                      -> 404 {"detail":"link not found"}
+
+alice after that:
+  image 200, rotation 0, status READY
+  links: [('/s/87MIUKFiGnKH01jE5Hl6Rw', 'ACTIVE')]
+  public link opened without a token: 200, image/png, 126875 bytes

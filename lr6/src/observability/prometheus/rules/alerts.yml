@@ -1,0 +1,97 @@
+# Every alert carries `service` (the Loki label of the affected component, used by the
+# n8n workflow to fetch logs) and `severity`; `value` holds the measured value.
+groups:
+  - name: node-down
+    rules:
+      - alert: InstanceDown
+        # registered in Consul, but does not answer the scrape: crashed, killed or hung
+        expr: up{job="services"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} instance {{ $labels.instance }} does not answer"
+          description: >-
+            The instance is still in the Consul catalog but the scrape of /metrics fails
+            for 30 s; Traefik and other services no longer route to it.
+          value: "up = {{ $value }}"
+      - alert: ServiceDown
+        # no live instance at all (also when every instance has deregistered)
+        expr: |
+          (sum by (service) (up{job="services"}) or service:svitlyna_instances:expected_min * 0)
+            < on (service) service:svitlyna_instances:expected_min
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} has no live instance"
+          description: "Fewer live instances than the expected minimum of one."
+          value: "live instances = {{ $value }}"
+      - alert: InfrastructureDown
+        expr: up{job=~"traefik|rabbitmq"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} does not answer"
+          description: "The metrics endpoint of {{ $labels.service }} fails for 30 s."
+          value: "up = {{ $value }}"
+
+  - name: latency
+    rules:
+      - alert: GatewayHighLatency
+        expr: gateway:traefik_latency_seconds:p99 > 1 and gateway:traefik_requests:rate1m > 0.2
+        for: 1m
+        labels:
+          severity: warning
+          service: traefik
+        annotations:
+          summary: "p99 latency on the gateway is {{ $value | humanizeDuration }}"
+          description: "p99 of all requests through Traefik above 1 s for 1 minute."
+          value: "p99 = {{ $value | humanizeDuration }}"
+      - alert: ServiceHighLatency
+        expr: service:svitlyna_http_latency_seconds:p99 > 1 and service:svitlyna_http_requests:rate1m > 0.2
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p99 latency of {{ $labels.service }} is {{ $value | humanizeDuration }}"
+          description: "p99 of requests handled by {{ $labels.service }} above 1 s for 1 minute."
+          value: "p99 = {{ $value | humanizeDuration }}"
+
+  - name: replication-lag
+    rules:
+      - alert: OutboxLag
+        expr: service:svitlyna_outbox_lag_seconds:max > 30
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "events of {{ $labels.service }} wait in the outbox for {{ $value | humanizeDuration }}"
+          description: >-
+            The oldest unpublished outbox row is older than 30 s: the relay cannot publish
+            (broker unavailable?), sagas do not move on.
+          value: "oldest unpublished event = {{ $value | humanizeDuration }}"
+      - alert: DeadLettersWaiting
+        expr: sum by (queue) (rabbitmq_queue_messages_ready{queue=~".*\\.dlq"}) > 0
+        for: 1m
+        labels:
+          severity: warning
+          service: gallery-service
+        annotations:
+          summary: "{{ $value }} message(s) wait in {{ $labels.queue }}"
+          description: "Dead letters are not consumed: compensation of sagas does not run."
+          value: "messages = {{ $value }}"
+
+  - name: errors
+    rules:
+      - alert: GatewayErrorRate
+        expr: gateway:traefik_errors:ratio_rate1m > 0.05 and gateway:traefik_requests:rate1m > 0.2
+        for: 1m
+        labels:
+          severity: warning
+          service: traefik
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of gateway responses are 5xx"
+          description: "Share of 5xx responses on the gateway above 5 % for 1 minute."
+          value: "5xx share = {{ $value | humanizePercentage }}"

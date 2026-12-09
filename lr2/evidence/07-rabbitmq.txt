@@ -1,0 +1,11 @@
+$ docker compose exec rabbitmq rabbitmqctl -q list_queues name messages consumers
+name	messages	consumers
+processing.image-events	0	1
+gallery.image-results	0	1
+sharing.image-deleted	0	1
+$ docker compose exec rabbitmq rabbitmqctl -q list_bindings source_name routing_key destination_name | grep svitlyna
+svitlyna.events	image.deleted	processing.image-events
+svitlyna.events	image.deleted	sharing.image-deleted
+svitlyna.events	image.processed	gallery.image-results
+svitlyna.events	image.updated	processing.image-events
+svitlyna.events	image.uploaded	processing.image-events

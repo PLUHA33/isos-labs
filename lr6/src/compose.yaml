@@ -1,0 +1,601 @@
+name: svitlyna
+
+# Common settings of the four Python services. None of them publishes a port:
+# the outside world reaches them only through Traefik, and every instance
+# registers itself in Consul, so `docker compose up --scale <svc>=N` works.
+# /metrics of every instance is scraped by Prometheus inside the compose network.
+x-python-service: &python-service
+  restart: unless-stopped
+  # uvicorn gets 5 s for open requests (--timeout-graceful-shutdown), then deregisters from
+  # Consul; set explicitly, the default of the Docker engine here kills after 1 s
+  stop_grace_period: 15s
+  environment: &service-env
+    CONSUL_HTTP_ADDR: http://consul:8500
+    RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+    MAX_ATTEMPTS: "3"            # deliveries of one message before it goes to the DLQ
+    RETRY_DELAY_SECONDS: "1"     # pause before a failed message is returned to the queue
+    # the browser and the host scripts see Keycloak as localhost:8180, so that is the
+    # issuer in every token; keys and tokens are fetched inside the compose network
+    OIDC_ISSUER: http://localhost:8180/realms/svitlyna
+    OIDC_JWKS_URL: http://keycloak:8080/realms/svitlyna/protocol/openid-connect/certs
+    OIDC_TOKEN_URL: http://keycloak:8080/realms/svitlyna/protocol/openid-connect/token
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318   # spans over OTLP/HTTP
+    PROMETHEUS_DISABLE_CREATED_SERIES: "true"       # no *_created samples next to counters
+  depends_on: &service-deps
+    consul:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+    tempo:
+      condition: service_healthy
+
+x-build-common: &build-common
+  common: ./libs/svitlyna-common
+
+# origins allowed by CORS in gallery-service and sharing-service (the site of the department)
+x-cors: &cors-origins
+  CORS_ALLOW_ORIGINS: http://cad.kpi.ua,https://cad.kpi.ua
+
+# Loki and Tempo images are distroless; a static busybox gives the healthcheck its wget
+x-busybox: &busybox-healthcheck
+  interval: 10s
+  timeout: 3s
+  retries: 30
+
+services:
+  # --- infrastructure ---
+  traefik:
+    image: traefik:v3.8.1
+    command:
+      - --entrypoints.web.address=:80
+      - --providers.consulcatalog=true
+      - --providers.consulcatalog.endpoint.address=consul:8500
+      - --providers.consulcatalog.exposedByDefault=false
+      - --providers.consulcatalog.refreshInterval=5s
+      - --api.dashboard=true
+      - --api.insecure=true
+      - --ping=true
+      - --log.format=json
+      - --accesslog=true            # one JSON line per request, with trace_id and span_id
+      - --accesslog.format=json
+      # the coordinator's own metrics, on an entrypoint that is not published
+      - --entrypoints.metrics.address=:8082
+      - --metrics.prometheus=true
+      - --metrics.prometheus.entryPoint=metrics
+      - --metrics.prometheus.addRoutersLabels=true
+      - --metrics.prometheus.buckets=0.005,0.01,0.025,0.05,0.075,0.1,0.15,0.25,0.4,0.6,1,1.5,2.5,5,10
+      # root span of every request; traceparent goes on to the services
+      - --tracing=true
+      - --tracing.serviceName=traefik
+      - --tracing.otlp.http.endpoint=http://tempo:4318/v1/traces
+    ports:
+      - "8080:80"     # gateway
+      - "8081:8080"   # dashboard
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      consul:
+        condition: service_healthy
+      tempo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  consul:
+    image: hashicorp/consul:1.21
+    command: agent -dev -client=0.0.0.0 -ui
+    volumes:
+      - ./consul/web.json:/consul/config/web.json:ro
+    ports:
+      - "8500:8500"
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  rabbitmq:
+    # rabbitmq_prometheus is enabled in this image; metrics on :15692 inside the network
+    image: rabbitmq:4.1-management-alpine
+    hostname: rabbitmq
+    stop_grace_period: 30s
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      GALLERY_DB_PASSWORD: ${GALLERY_DB_PASSWORD}
+      SHARING_DB_PASSWORD: ${SHARING_DB_PASSWORD}
+      PROCESSING_DB_PASSWORD: ${PROCESSING_DB_PASSWORD}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+    volumes:
+      - ./postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+      - postgres-data:/var/lib/postgresql/data
+    # no published port: only the services on the compose network use it
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  minio:
+    # MinIO stopped publishing official images; this is a community build of the same server
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    # realms svitlyna and other are imported from ./keycloak on the first start
+    command: start-dev --import-realm
+    # GitHub sign-in is not needed here: the IdP gets its client id and secret from
+    # lr5/.env if that file exists, otherwise the placeholders fall back to defaults
+    env_file:
+      - path: ../../lr5/.env
+        required: false
+    environment:
+      KC_DB: postgres
+      KC_DB_URL_HOST: postgres
+      KC_DB_URL_DATABASE: keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      # front channel (browser, issuer) is localhost:8180; back channel requests from
+      # the services to keycloak:8080 keep their own host
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
+      # placeholders of the realm files
+      TEST_USER_PASSWORD: ${TEST_USER_PASSWORD}
+      TEST_USER2_PASSWORD: ${TEST_USER2_PASSWORD}
+      SVC_GALLERY_SECRET: ${SVC_GALLERY_SECRET}
+      SVC_PROCESSING_SECRET: ${SVC_PROCESSING_SECRET}
+      SVC_SHARING_SECRET: ${SVC_SHARING_SECRET}
+      SVC_MCP_SECRET: ${SVC_MCP_SECRET}
+      SVC_AGENTS_SECRET: ${SVC_AGENTS_SECRET}
+      SVC_ASSISTANT_SECRET: ${SVC_ASSISTANT_SECRET}
+      SVC_INSPECT_SECRET: ${SVC_INSPECT_SECRET}
+      TEST_SHORT_LIVED_SECRET: ${TEST_SHORT_LIVED_SECRET}
+      OTHER_REALM_SECRET: ${OTHER_REALM_SECRET}
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "8180:8080"
+    healthcheck:
+      # the image has no curl; bash talks HTTP to the management port 9000
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\r\n\r\n' >&3 && grep -q UP <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # --- application services ---
+  gallery-service:
+    <<: *python-service
+    build:
+      context: ./gallery-service
+      additional_contexts: *build-common
+    environment:
+      <<: [*service-env, *cors-origins]
+      DATABASE_URL: postgresql+asyncpg://gallery:${GALLERY_DB_PASSWORD}@postgres:5432/gallery
+      OIDC_CLIENT_ID: svc-gallery
+      OIDC_CLIENT_SECRET: ${SVC_GALLERY_SECRET}
+      QUOTA_LIMIT_MB: "50"
+      SAGA_TIMEOUT_SECONDS: ${SAGA_TIMEOUT_SECONDS:-30}
+      SAGA_SCAN_INTERVAL_SECONDS: "5"
+      # latency incident only (scripts/incident.py latency); 0 = no injected delay
+      FAULT_DELAY_MS: ${GALLERY_FAULT_DELAY_MS:-0}
+    depends_on:
+      <<: *service-deps
+      postgres:
+        condition: service_healthy
+
+  storage-service:
+    <<: *python-service
+    build:
+      context: ./storage-service
+      additional_contexts: *build-common
+    environment:
+      <<: *service-env
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+    depends_on:
+      <<: *service-deps
+      minio:
+        condition: service_healthy
+
+  processing-service:
+    <<: *python-service
+    build:
+      context: ./processing-service
+      additional_contexts: *build-common
+    environment:
+      <<: *service-env
+      DATABASE_URL: postgresql+asyncpg://processing:${PROCESSING_DB_PASSWORD}@postgres:5432/processing
+      OIDC_CLIENT_ID: svc-processing
+      OIDC_CLIENT_SECRET: ${SVC_PROCESSING_SECRET}
+    depends_on:
+      <<: *service-deps
+      postgres:
+        condition: service_healthy
+
+  sharing-service:
+    <<: *python-service
+    build:
+      context: ./sharing-service
+      additional_contexts: *build-common
+    environment:
+      <<: [*service-env, *cors-origins]
+      DATABASE_URL: postgresql+asyncpg://sharing:${SHARING_DB_PASSWORD}@postgres:5432/sharing
+      OIDC_CLIENT_ID: svc-sharing
+      OIDC_CLIENT_SECRET: ${SVC_SHARING_SECRET}
+    depends_on:
+      <<: *service-deps
+      postgres:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    restart: unless-stopped
+
+  # --- observability (ЛР6) ---
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=3d
+      - --web.external-url=http://localhost:9090   # links in alerts point to the host
+    volumes:
+      - ./observability/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --web.external-url=http://localhost:9093
+    volumes:
+      - ./observability/alertmanager:/etc/alertmanager:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "9093:9093"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9093/-/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  loki:
+    build:
+      dockerfile_inline: |
+        FROM grafana/loki:3.7.11
+        COPY --from=busybox:1.37-musl /bin/busybox /busybox
+    command: -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./observability/loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    healthcheck:
+      <<: *busybox-healthcheck
+      test: ["CMD", "/busybox", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3100/ready"]
+    restart: unless-stopped
+
+  tempo:
+    build:
+      dockerfile_inline: |
+        FROM grafana/tempo:3.1.1
+        COPY --from=busybox:1.37-musl /bin/busybox /busybox
+    command: -target=all -config.file=/etc/tempo/tempo.yml
+    volumes:
+      - ./observability/tempo/tempo.yml:/etc/tempo/tempo.yml:ro
+      - tempo-data:/var/tempo
+    healthcheck:
+      <<: *busybox-healthcheck
+      test: ["CMD", "/busybox", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3200/ready"]
+    restart: unless-stopped
+
+  alloy:
+    # reads the logs of the compose containers through the Docker API and pushes them to Loki
+    image: grafana/alloy:v1.22.0
+    command: run /etc/alloy/config.alloy --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy/data
+    volumes:
+      - ./observability/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/12345 && printf \"GET /-/ready HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q \"200 OK\" <&3'"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    depends_on:
+      loki:
+        condition: service_healthy
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.2.7
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_DEFAULT_THEME: light
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+      tempo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # container lifecycle events (start, die with exit code, oom, kill) as JSON lines for Loki;
+  # the Docker socket is mounted read-only into a proxy that allows only GET /events
+  docker-events-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    environment:
+      EVENTS: "1"
+      PING: "1"
+      VERSION: "1"
+      CONTAINERS: "0"
+      INFO: "0"
+      POST: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2375/_ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  docker-events:
+    image: docker:29.10.1-cli
+    entrypoint: ["/bin/sh", "/events.sh"]
+    environment:
+      DOCKER_HOST: tcp://docker-events-proxy:2375
+    volumes:
+      - ./observability/docker-events/events.sh:/events.sh:ro
+    healthcheck:
+      test: ["CMD", "docker", "version", "--format", "{{.Server.Version}}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      docker-events-proxy:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # --- incident response: Alertmanager -> n8n -> issues in Gitea ---
+  gitea:
+    image: gitea/gitea:28.4.0
+    # starts Gitea, then creates the admin, the repository ops/incidents, its labels and
+    # a fresh API token for n8n in the shared volume (the token never leaves the volume)
+    entrypoint: ["/bin/sh", "/init/gitea-init.sh"]
+    environment:
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__database__DB_TYPE: sqlite3
+      GITEA__server__ROOT_URL: http://localhost:3001/
+      GITEA__server__HTTP_PORT: "3000"
+      GITEA__server__DISABLE_SSH: "true"
+      GITEA__service__DISABLE_REGISTRATION: "true"
+      GITEA__log__LEVEL: Warn
+      GITEA_ADMIN_USER: ${GITEA_ADMIN_USER}
+      GITEA_ADMIN_PASSWORD: ${GITEA_ADMIN_PASSWORD}
+      GITEA_ADMIN_EMAIL: ${GITEA_ADMIN_EMAIL}
+    volumes:
+      - ./incident/gitea-init.sh:/init/gitea-init.sh:ro
+      - gitea-data:/data
+      - incident-shared:/shared
+    ports:
+      - "3001:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /shared/gitea-token && wget -q -O /dev/null http://127.0.0.1:3000/api/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:2.50.8
+    # imports and publishes workflows/incident-response.json, then starts n8n and
+    # creates the owner account on the first start
+    entrypoint: ["tini", "--", "/bin/sh", "/init/n8n-start.sh"]
+    env_file:
+      # GEMINI_API_KEY stays in lr4/.env; without it issues are created without analysis
+      - path: ../../lr4/.env
+        required: false
+    environment:
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      N8N_HOST: localhost
+      N8N_WEBHOOK_URL: http://localhost:5678/
+      N8N_SECURE_COOKIE: "false"
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"   # the workflow reads its settings from $env
+      GENERIC_TIMEZONE: Europe/Kyiv
+      TZ: Europe/Kyiv
+      N8N_OWNER_EMAIL: ${N8N_OWNER_EMAIL}
+      N8N_OWNER_PASSWORD: ${N8N_OWNER_PASSWORD}
+      # settings of the workflow
+      GITEA_URL: http://gitea:3000
+      GITEA_REPO: ${GITEA_ADMIN_USER}/incidents
+      LOKI_URL: http://loki:3100
+      PROMETHEUS_URL: http://prometheus:9090
+      TEMPO_URL: http://tempo:3200
+      GRAFANA_URL: http://localhost:3000
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+    volumes:
+      - ./incident/n8n-start.sh:/init/n8n-start.sh:ro
+      - ./incident/n8n-owner.mjs:/init/n8n-owner.mjs:ro
+      - ./incident/workflows:/workflows:ro
+      - n8n-data:/home/node/.n8n
+      - incident-shared:/shared:ro
+    ports:
+      - "5678:5678"
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /home/node/.n8n/owner-ready && wget -q -O /dev/null http://127.0.0.1:5678/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 15s
+    depends_on:
+      gitea:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # --- AI integration (ЛР4), started only with --profile ai ---
+  mcp-server:
+    profiles: [ai]
+    build:
+      context: ./mcp-server
+      additional_contexts:
+        <<: *build-common
+        ai: ./libs/svitlyna-ai
+    environment:
+      CONSUL_HTTP_ADDR: http://consul:8500
+      SVITLYNA_API_URL: http://traefik       # REST API through the gateway, as any client
+      OIDC_TOKEN_URL: http://keycloak:8080/realms/svitlyna/protocol/openid-connect/token
+      OIDC_CLIENT_ID: svc-mcp                # gallery:read gallery:write share:manage, no delete
+      OIDC_CLIENT_SECRET: ${SVC_MCP_SECRET}
+      SAMPLES_DIR: /samples
+      MCP_PORT: "8765"
+      MCP_RATE_LIMIT_PER_MINUTE: ${MCP_RATE_LIMIT_PER_MINUTE:-60}
+      MCP_ALLOW_DESTRUCTIVE: ${MCP_ALLOW_DESTRUCTIVE:-false}
+    volumes:
+      - ./samples:/samples:ro
+    ports:
+      - "8765:8765"   # Streamable HTTP, path /mcp
+    depends_on:
+      traefik:
+        condition: service_healthy
+    restart: unless-stopped
+
+  a2a-producer:
+    profiles: [ai]
+    build: &agents-build
+      context: ./agents
+      additional_contexts:
+        <<: *build-common
+        ai: ./libs/svitlyna-ai
+    command: ["python", "-m", "app.producer"]
+    env_file: &gemini-env
+      # GEMINI_API_KEY stays in lr4/.env and is not copied into lr6
+      - path: ../../lr4/.env
+        required: false
+    environment: &agent-env
+      SVITLYNA_API_URL: http://traefik
+      OIDC_TOKEN_URL: http://keycloak:8080/realms/svitlyna/protocol/openid-connect/token
+      OIDC_CLIENT_ID: svc-agents             # gallery:read gallery:write
+      OIDC_CLIENT_SECRET: ${SVC_AGENTS_SECRET}
+      SAMPLES_DIR: /samples
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      LLM_LEDGER: /usage/ledger.jsonl
+      A2A_PORT: "9101"
+      A2A_PUBLIC_URL: http://a2a-producer:9101   # the address other agents use
+    volumes: &agent-volumes
+      - ./samples:/samples:ro
+      - ./.llm-usage:/usage
+    ports:
+      - "9101:9101"
+    depends_on:
+      traefik:
+        condition: service_healthy
+    restart: unless-stopped
+
+  a2a-consumer:
+    profiles: [ai]
+    build: *agents-build
+    command: ["python", "-m", "app.consumer"]
+    env_file: *gemini-env
+    environment:
+      <<: *agent-env
+      A2A_PORT: "9102"
+      A2A_PUBLIC_URL: http://localhost:9102
+      PRODUCER_URL: http://a2a-producer:9101
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+    volumes: *agent-volumes
+    ports:
+      - "9102:9102"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      a2a-producer:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  rabbitmq-data:
+  minio-data:
+  prometheus-data:
+  alertmanager-data:
+  loki-data:
+  tempo-data:
+  alloy-data:
+  grafana-data:
+  gitea-data:
+  n8n-data:
+  incident-shared:

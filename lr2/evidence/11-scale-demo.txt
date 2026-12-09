@@ -1,0 +1,17 @@
+$ python scripts/scale_demo.py 30 30
+Healthy instances in Consul:
+  sharing-service: 3429eb147039 (172.18.0.11), b8ad8361d0fc (172.18.0.15)
+  gallery-service: 4520ef8a24b3 (172.18.0.10), 60309268b264 (172.18.0.13), 8590151d7585 (172.18.0.17)
+  storage-service: 6f6bcbb648fe (172.18.0.8), c9e09a0c63a6 (172.18.0.14)
+  processing-service: 7ddb305eb1d9 (172.18.0.9), 9a4c95320548 (172.18.0.12), b722895361ee (172.18.0.16)
+
+30 requests to GET /api/sharing/demo/chain
+  req01 -> sharing-service@3429eb147039 -> gallery-service@60309268b264 -> storage-service@c9e09a0c63a6
+  req02 -> sharing-service@b8ad8361d0fc -> gallery-service@4520ef8a24b3 -> storage-service@c9e09a0c63a6
+  req03 -> sharing-service@3429eb147039 -> gallery-service@8590151d7585 -> storage-service@c9e09a0c63a6
+  sharing-service: 3429eb147039=15, b8ad8361d0fc=15
+  gallery-service: 4520ef8a24b3=10, 60309268b264=10, 8590151d7585=10
+  storage-service: 6f6bcbb648fe=15, c9e09a0c63a6=15
+
+Uploading 30 images
+  thumbnails per processing-service instance: 7ddb305eb1d9=10, 9a4c95320548=10, b722895361ee=10

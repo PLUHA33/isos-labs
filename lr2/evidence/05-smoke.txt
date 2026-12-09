@@ -1,0 +1,10 @@
+$ python scripts/smoke.py
+album created: 3f6e13ad-74a7-463f-9e29-87e1b7a975d2
+uploaded 104961 bytes, image 829e0e18-d721-4ddd-a746-f489d1694d07 status PENDING
+status READY after 0.5s, 800x600, processed by 7ddb305eb1d9
+thumbnail: 5763 bytes, image/jpeg
+share link: /s/vsYedWMR4brWtfjp6_sRWA (status ACTIVE)
+public link opened: 200, 104961 bytes, identical to original; served by sharing-service@3429eb147039 via gallery-service@4520ef8a24b3
+demo chain: client -> sharing-service@3429eb147039 -> gallery-service@4520ef8a24b3 -> storage-service@6f6bcbb648fe
+after delete the link returns 410
+SMOKE OK in 2.2s

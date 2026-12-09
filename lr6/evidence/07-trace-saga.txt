@@ -1,0 +1,179 @@
+$ python scripts/trace_demo.py
+=== good: upload trace-good.png (102923 B) at 2026-12-08T21:49:46.795Z
+POST /api/gallery/albums/<id>/images -> 202, image f82a1840-072d-41b1-9564-b4a02113dfa4
+X-Trace-Id: bfb923a9e532003753f442162ecc403b   X-Instance: gallery-service@d62174055410
+saga COMPLETED: STARTED -> COMPLETED
+
+Loki: {service=~".+"} | trace_id="bfb923a9e532003753f442162ecc403b" -> 9 lines from 4 services (gallery-service, processing-service, storage-service, traefik)
+  21:49:46.831 storage-service/1e60b4ba0cbb INFO    storage-service: stored originals/f82a1840-072d-41b1-9564-b4a02113dfa4.png (102923 bytes) for svc-gallery
+  21:49:46.831 storage-service/1e60b4ba0cbb INFO    svitlyna.http: PUT /objects/{bucket}/{key:path} 201 23.0 ms (sub fd3eb51c-0a68-4db5-b150-2a91af2c7b40)
+  21:49:46.868 gallery-service/d62174055410 INFO    svitlyna.http: POST /albums/{album_id}/images 202 67.6 ms (sub f3121c67-405f-4f4a-9dda-4d6645dec568)
+  21:49:46.868 traefik/284bae5b8a5d access POST /api/gallery/albums/7f5c80c8-c7be-4aa4-aea6-c1fc0689233f/images -> 202 68.3 ms via gallery-service@consulcatalog
+  21:49:46.878 storage-service/1e60b4ba0cbb INFO    svitlyna.http: GET /objects/{bucket}/{key:path} 200 2.1 ms (sub 2d7f4457-2d3b-4e0b-bdd1-03f1ad04edd2)
+  21:49:46.888 storage-service/1e60b4ba0cbb INFO    storage-service: stored thumbs/f82a1840-072d-41b1-9564-b4a02113dfa4.jpg (6175 bytes) for svc-processing
+  21:49:46.888 storage-service/1e60b4ba0cbb INFO    svitlyna.http: PUT /objects/{bucket}/{key:path} 201 4.7 ms (sub 2d7f4457-2d3b-4e0b-bdd1-03f1ad04edd2)
+  21:49:46.891 processing-service/89dbb91fb9ed INFO    processing-service: thumbnail for f82a1840-072d-41b1-9564-b4a02113dfa4 done (image.uploaded, 640x480)
+  21:49:46.899 gallery-service/d62174055410 INFO    gallery-service.saga: image f82a1840-072d-41b1-9564-b4a02113dfa4 is READY (processed by 89dbb91fb9ed)
+
+Tempo: trace bfb923a9e532003753f442162ecc403b: 52 spans, 4 services (gallery-service 36, processing-service 11, storage-service 3, traefik 2)
+       0.0 ms    68.3 ms traefik: POST (server)
+       0.1 ms    68.1 ms   traefik: ReverseProxy (client) http://172.18.0.19:8000/albums/7f5c80c8-c7be-4aa4-aea6-c1fc0
+       0.6 ms    67.6 ms     gallery-service: POST /albums/{album_id}/images (server) http://localhost:8080/albums/7f5c80c8-c7be-4aa4-aea6-c1fc068
+       1.8 ms     0.2 ms       gallery-service: BEGIN; (client) BEGIN;
+       2.1 ms     0.1 ms       gallery-service: ; (client) ;
+       2.3 ms     0.1 ms       gallery-service: ROLLBACK; (client) ROLLBACK;
+       2.6 ms     0.1 ms       gallery-service: BEGIN; (client) BEGIN;
+       2.7 ms     0.1 ms       gallery-service: SELECT (client) SELECT albums.id, albums.owner_id, albums.title, albums.crea
+       3.4 ms     0.2 ms       gallery-service: INSERT (client) INSERT INTO user_quota (owner_id, limit_bytes, used_bytes) V
+       3.8 ms     0.2 ms       gallery-service: SELECT (client) SELECT user_quota.owner_id, user_quota.limit_bytes, user_quo
+       4.2 ms     0.1 ms       gallery-service: COMMIT; (client) COMMIT;
+       4.7 ms     2.2 ms       gallery-service: GET (client) http://consul:8500/v1/health/service/storage-service?passing
+       7.6 ms    24.1 ms       gallery-service: PUT (client) http://172.18.0.18:8000/objects/originals/f82a1840-072d-41b1
+       8.4 ms    23.1 ms         storage-service: PUT /objects/{bucket}/{key:path} (server) http://172.18.0.18:8000/objects/originals/f82a1840-072d-41b1
+      32.5 ms     0.2 ms       gallery-service: BEGIN; (client) BEGIN;
+      32.8 ms     0.1 ms       gallery-service: ; (client) ;
+      33.0 ms     5.2 ms       gallery-service: ROLLBACK; (client) ROLLBACK;
+      38.5 ms     5.2 ms       gallery-service: BEGIN; (client) BEGIN;
+      43.8 ms     1.9 ms       gallery-service: INSERT (client) INSERT INTO user_quota (owner_id, limit_bytes, used_bytes) V
+      46.0 ms     0.4 ms       gallery-service: SELECT (client) SELECT user_quota.owner_id, user_quota.limit_bytes, user_quo
+      46.9 ms     0.4 ms       gallery-service: INSERT (client) INSERT INTO images (id, album_id, owner_id, file_name, conte
+      47.6 ms     0.2 ms       gallery-service: UPDATE (client) UPDATE user_quota SET used_bytes=$1::BIGINT WHERE user_quota
+      48.1 ms     0.3 ms       gallery-service: INSERT (client) INSERT INTO outbox (event_id, event_type, payload, trace_con
+      48.7 ms     0.4 ms       gallery-service: INSERT (client) INSERT INTO saga_log (image_id, state, detail, at, by) VALUE
+      49.2 ms     0.8 ms       gallery-service: INSERT (client) INSERT INTO upload_sagas (image_id, state, owner_id, byte_si
+      50.2 ms    17.4 ms       gallery-service: COMMIT; (client) COMMIT;
+      70.1 ms     2.9 ms       gallery-service: publish image.uploaded (producer)
+      73.2 ms    18.5 ms         processing-service: process processing.image-events (consumer) attempt 1
+      73.5 ms     0.2 ms           processing-service: BEGIN; (client) BEGIN;
+      73.9 ms     0.1 ms           processing-service: ; (client) ;
+      74.0 ms     0.1 ms           processing-service: ROLLBACK; (client) ROLLBACK;
+      74.3 ms     0.1 ms           processing-service: BEGIN; (client) BEGIN;
+      74.4 ms     0.2 ms           processing-service: INSERT (client) INSERT INTO inbox (consumer, event_id, event_type, handled_b
+      75.0 ms     3.1 ms           processing-service: GET (client) http://172.18.0.18:8000/objects/originals/f82a1840-072d-41b1
+      75.7 ms     2.1 ms             storage-service: GET /objects/{bucket}/{key:path} (server) http://172.18.0.18:8000/objects/originals/f82a1840-072d-41b1
+      83.3 ms     5.7 ms           processing-service: PUT (client) http://172.18.0.18:8000/objects/thumbs/f82a1840-072d-41b1-95
+      84.1 ms     4.7 ms             storage-service: PUT /objects/{bucket}/{key:path} (server) http://172.18.0.18:8000/objects/thumbs/f82a1840-072d-41b1-95
+      89.7 ms     0.3 ms           processing-service: INSERT (client) INSERT INTO outbox (event_id, event_type, payload, trace_con
+      90.2 ms     1.2 ms           processing-service: COMMIT; (client) COMMIT;
+      93.0 ms     2.8 ms           processing-service: publish image.processed (producer)
+      96.1 ms     6.4 ms             gallery-service: process gallery.image-results (consumer) attempt 1
+      96.4 ms     0.2 ms               gallery-service: BEGIN; (client) BEGIN;
+      96.7 ms     0.2 ms               gallery-service: ; (client) ;
+      97.0 ms     0.1 ms               gallery-service: ROLLBACK; (client) ROLLBACK;
+      97.4 ms     0.2 ms               gallery-service: BEGIN; (client) BEGIN;
+      97.6 ms     0.5 ms               gallery-service: INSERT (client) INSERT INTO inbox (consumer, event_id, event_type, handled_b
+      98.5 ms     0.2 ms               gallery-service: SELECT (client) SELECT upload_sagas.image_id, upload_sagas.state, upload_sag
+      99.1 ms     0.2 ms               gallery-service: SELECT (client) SELECT images.id, images.album_id, images.owner_id, images.f
+      99.9 ms     0.4 ms               gallery-service: UPDATE (client) UPDATE images SET status=$1::VARCHAR, width=$2::INTEGER, hei
+     100.4 ms     0.4 ms               gallery-service: INSERT (client) INSERT INTO saga_log (image_id, state, detail, at, by) VALUE
+     101.1 ms     0.2 ms               gallery-service: UPDATE (client) UPDATE upload_sagas SET state=$1::VARCHAR, updated_at=$2::TI
+     101.5 ms     0.9 ms               gallery-service: COMMIT; (client) COMMIT;
+
+=== broken: upload trace-broken.jpg (128 B) at 2026-12-08T21:50:02.480Z
+POST /api/gallery/albums/<id>/images -> 202, image 136e900c-5b21-4de9-acc3-681b58983567
+X-Trace-Id: 289f19d96c7427a767cd813ffcee14f6   X-Instance: gallery-service@d62174055410
+saga COMPENSATED: STARTED -> COMPENSATING -> COMPENSATED
+
+Loki: {service=~".+"} | trace_id="289f19d96c7427a767cd813ffcee14f6" -> 17 lines from 4 services (gallery-service, processing-service, storage-service, traefik)
+  21:50:02.494 storage-service/1e60b4ba0cbb INFO    storage-service: stored originals/136e900c-5b21-4de9-acc3-681b58983567.jpg (128 bytes) for svc-gallery
+  21:50:02.495 storage-service/1e60b4ba0cbb INFO    svitlyna.http: PUT /objects/{bucket}/{key:path} 201 4.6 ms (sub fd3eb51c-0a68-4db5-b150-2a91af2c7b40)
+  21:50:02.502 gallery-service/d62174055410 INFO    svitlyna.http: POST /albums/{album_id}/images 202 18.8 ms (sub f3121c67-405f-4f4a-9dda-4d6645dec568)
+  21:50:02.502 traefik/284bae5b8a5d access POST /api/gallery/albums/313ce4e0-6ddb-4a9e-8be9-f9d2f1a865bf/images -> 202 19.5 ms via gallery-service@consulcatalog
+  21:50:02.514 storage-service/1e60b4ba0cbb INFO    svitlyna.http: GET /objects/{bucket}/{key:path} 200 1.9 ms (sub 2d7f4457-2d3b-4e0b-bdd1-03f1ad04edd2)
+  21:50:02.516 processing-service/89dbb91fb9ed WARNING svitlyna_common.events: processing.image-events: attempt 1/3 failed for 34295d42-1638-4c54-9a8d-03d353401733: UnidentifiedImageError: cannot identify image file <_io.BytesIO object at 0x708cbbfb9080>
+  21:50:03.526 storage-service/1e60b4ba0cbb INFO    svitlyna.http: GET /objects/{bucket}/{key:path} 200 1.8 ms (sub 2d7f4457-2d3b-4e0b-bdd1-03f1ad04edd2)
+  21:50:03.528 processing-service/89dbb91fb9ed WARNING svitlyna_common.events: processing.image-events: attempt 2/3 failed for 34295d42-1638-4c54-9a8d-03d353401733: UnidentifiedImageError: cannot identify image file <_io.BytesIO object at 0x708cbbf7dad0>
+  21:50:04.539 storage-service/1e60b4ba0cbb INFO    svitlyna.http: GET /objects/{bucket}/{key:path} 200 1.9 ms (sub 2d7f4457-2d3b-4e0b-bdd1-03f1ad04edd2)
+  21:50:04.541 processing-service/89dbb91fb9ed WARNING svitlyna_common.events: processing.image-events: attempt 3/3 failed for 34295d42-1638-4c54-9a8d-03d353401733: UnidentifiedImageError: cannot identify image file <_io.BytesIO object at 0x708cbbfb8720>
+  21:50:05.583 gallery-service/d62174055410 INFO    gallery-service.saga: dead letter image.uploaded 34295d42-1638-4c54-9a8d-03d353401733 from processing.image-events, reason delivery_limit
+  21:50:05.587 gallery-service/d62174055410 WARNING gallery-service.saga: saga 136e900c-5b21-4de9-acc3-681b58983567 compensating: dead letter from processing.image-events, reason delivery_limit
+  21:50:05.596 storage-service/1e60b4ba0cbb INFO    storage-service: deleted originals/136e900c-5b21-4de9-acc3-681b58983567.jpg for svc-gallery
+  21:50:05.597 storage-service/1e60b4ba0cbb INFO    svitlyna.http: DELETE /objects/{bucket}/{key:path} 204 2.2 ms (sub fd3eb51c-0a68-4db5-b150-2a91af2c7b40)
+  21:50:05.599 storage-service/1e60b4ba0cbb INFO    storage-service: deleted thumbs/136e900c-5b21-4de9-acc3-681b58983567.jpg for svc-gallery
+  21:50:05.600 storage-service/1e60b4ba0cbb INFO    svitlyna.http: DELETE /objects/{bucket}/{key:path} 204 1.6 ms (sub fd3eb51c-0a68-4db5-b150-2a91af2c7b40)
+  21:50:05.603 gallery-service/d62174055410 INFO    gallery-service.saga: saga 136e900c-5b21-4de9-acc3-681b58983567 compensated
+
+Tempo: trace 289f19d96c7427a767cd813ffcee14f6: 82 spans, 4 services (gallery-service 49, processing-service 25, storage-service 6, traefik 2)
+       0.0 ms    19.6 ms traefik: POST (server)
+       0.1 ms    19.4 ms   traefik: ReverseProxy (client) http://172.18.0.19:8000/albums/313ce4e0-6ddb-4a9e-8be9-f9d2f
+       0.6 ms    18.8 ms     gallery-service: POST /albums/{album_id}/images (server) http://localhost:8080/albums/313ce4e0-6ddb-4a9e-8be9-f9d2f1a
+       1.4 ms     0.2 ms       gallery-service: BEGIN; (client) BEGIN;
+       1.7 ms     0.1 ms       gallery-service: ; (client) ;
+       1.9 ms     0.1 ms       gallery-service: ROLLBACK; (client) ROLLBACK;
+       2.1 ms     0.1 ms       gallery-service: BEGIN; (client) BEGIN;
+       2.3 ms     0.2 ms       gallery-service: SELECT (client) SELECT albums.id, albums.owner_id, albums.title, albums.crea
+       2.9 ms     0.2 ms       gallery-service: INSERT (client) INSERT INTO user_quota (owner_id, limit_bytes, used_bytes) V
+       3.4 ms     0.1 ms       gallery-service: SELECT (client) SELECT user_quota.owner_id, user_quota.limit_bytes, user_quo
+       3.7 ms     0.2 ms       gallery-service: COMMIT; (client) COMMIT;
+       4.2 ms     2.0 ms       gallery-service: GET (client) http://consul:8500/v1/health/service/storage-service?passing
+       6.8 ms     5.7 ms       gallery-service: PUT (client) http://172.18.0.18:8000/objects/originals/136e900c-5b21-4de9
+       7.8 ms     4.6 ms         storage-service: PUT /objects/{bucket}/{key:path} (server) http://172.18.0.18:8000/objects/originals/136e900c-5b21-4de9
+      13.5 ms     0.3 ms       gallery-service: BEGIN; (client) BEGIN;
+      13.9 ms     0.2 ms       gallery-service: ; (client) ;
+      14.2 ms     0.2 ms       gallery-service: ROLLBACK; (client) ROLLBACK;
+      14.7 ms     0.2 ms       gallery-service: BEGIN; (client) BEGIN;
+      15.0 ms     0.3 ms       gallery-service: INSERT (client) INSERT INTO user_quota (owner_id, limit_bytes, used_bytes) V
+      15.6 ms     0.2 ms       gallery-service: SELECT (client) SELECT user_quota.owner_id, user_quota.limit_bytes, user_quo
+      16.3 ms     0.2 ms       gallery-service: INSERT (client) INSERT INTO images (id, album_id, owner_id, file_name, conte
+      16.7 ms     0.1 ms       gallery-service: UPDATE (client) UPDATE user_quota SET used_bytes=$1::BIGINT WHERE user_quota
+      17.1 ms     0.2 ms       gallery-service: INSERT (client) INSERT INTO outbox (event_id, event_type, payload, trace_con
+      17.6 ms     0.1 ms       gallery-service: INSERT (client) INSERT INTO saga_log (image_id, state, detail, at, by) VALUE
+      17.8 ms     0.1 ms       gallery-service: INSERT (client) INSERT INTO upload_sagas (image_id, state, owner_id, byte_si
+      18.1 ms     0.9 ms       gallery-service: COMMIT; (client) COMMIT;
+      20.9 ms     2.9 ms       gallery-service: publish image.uploaded (producer)
+      24.0 ms     9.8 ms         processing-service: process processing.image-events (consumer) attempt 1 ERROR UnidentifiedImageError
+      24.4 ms     0.2 ms           processing-service: BEGIN; (client) BEGIN;
+      24.6 ms     0.1 ms           processing-service: ; (client) ;
+      24.8 ms     0.2 ms           processing-service: ROLLBACK; (client) ROLLBACK;
+      25.2 ms     0.2 ms           processing-service: BEGIN; (client) BEGIN;
+      25.5 ms     0.2 ms           processing-service: INSERT (client) INSERT INTO inbox (consumer, event_id, event_type, handled_b
+      26.1 ms     2.1 ms           processing-service: GET (client) http://consul:8500/v1/health/service/storage-service?passing
+      28.7 ms     3.2 ms           processing-service: GET (client) http://172.18.0.18:8000/objects/originals/136e900c-5b21-4de9
+      29.7 ms     1.9 ms             storage-service: GET /objects/{bucket}/{key:path} (server) http://172.18.0.18:8000/objects/originals/136e900c-5b21-4de9
+      32.9 ms     0.3 ms           processing-service: ROLLBACK; (client) ROLLBACK;
+    1038.6 ms     6.7 ms         processing-service: process processing.image-events (consumer) attempt 2 ERROR UnidentifiedImageError
+    1039.0 ms     0.3 ms           processing-service: BEGIN; (client) BEGIN;
+    1039.4 ms     0.2 ms           processing-service: ; (client) ;
+    1039.7 ms     0.1 ms           processing-service: ROLLBACK; (client) ROLLBACK;
+    1040.0 ms     0.1 ms           processing-service: BEGIN; (client) BEGIN;
+    1040.2 ms     0.4 ms           processing-service: INSERT (client) INSERT INTO inbox (consumer, event_id, event_type, handled_b
+    1040.8 ms     2.6 ms           processing-service: GET (client) http://172.18.0.18:8000/objects/originals/136e900c-5b21-4de9
+    1041.5 ms     1.8 ms             storage-service: GET /objects/{bucket}/{key:path} (server) http://172.18.0.18:8000/objects/originals/136e900c-5b21-4de9
+    1044.4 ms     0.2 ms           processing-service: ROLLBACK; (client) ROLLBACK;
+    2051.2 ms     7.1 ms         processing-service: process processing.image-events (consumer) attempt 3 ERROR UnidentifiedImageError
+    2051.8 ms     0.3 ms           processing-service: BEGIN; (client) BEGIN;
+    2052.1 ms     0.2 ms           processing-service: ; (client) ;
+    2052.4 ms     0.2 ms           processing-service: ROLLBACK; (client) ROLLBACK;
+    2052.9 ms     0.1 ms           processing-service: BEGIN; (client) BEGIN;
+    2053.1 ms     0.3 ms           processing-service: INSERT (client) INSERT INTO inbox (consumer, event_id, event_type, handled_b
+    2053.7 ms     2.8 ms           processing-service: GET (client) http://172.18.0.18:8000/objects/originals/136e900c-5b21-4de9
+    2054.5 ms     1.9 ms             storage-service: GET /objects/{bucket}/{key:path} (server) http://172.18.0.18:8000/objects/originals/136e900c-5b21-4de9
+    2057.4 ms     0.4 ms           processing-service: ROLLBACK; (client) ROLLBACK;
+    3100.8 ms    19.6 ms         gallery-service: process processing.image-events.dlq (consumer) attempt 1
+    3101.4 ms     0.2 ms           gallery-service: BEGIN; (client) BEGIN;
+    3101.6 ms     0.1 ms           gallery-service: ; (client) ;
+    3101.8 ms     0.2 ms           gallery-service: ROLLBACK; (client) ROLLBACK;
+    3102.3 ms     0.2 ms           gallery-service: BEGIN; (client) BEGIN;
+    3102.5 ms     0.4 ms           gallery-service: INSERT (client) INSERT INTO inbox (consumer, event_id, event_type, handled_b
+    3103.3 ms     0.2 ms           gallery-service: SELECT (client) SELECT upload_sagas.image_id, upload_sagas.state, upload_sag
+    3103.9 ms     0.2 ms           gallery-service: SELECT (client) SELECT images.id, images.album_id, images.owner_id, images.f
+    3104.3 ms     0.1 ms           gallery-service: SELECT (client) SELECT user_quota.owner_id, user_quota.limit_bytes, user_quo
+    3104.9 ms     0.4 ms           gallery-service: UPDATE (client) UPDATE images SET status=$1::VARCHAR, reject_reason=$2::VARC
+    3105.5 ms     0.2 ms           gallery-service: INSERT (client) INSERT INTO saga_log (image_id, state, detail, at, by) VALUE
+    3105.9 ms     0.2 ms           gallery-service: UPDATE (client) UPDATE upload_sagas SET state=$1::VARCHAR, reason=$2::VARCHA
+    3106.2 ms     0.1 ms           gallery-service: UPDATE (client) UPDATE user_quota SET used_bytes=$1::BIGINT WHERE user_quota
+    3106.6 ms     1.6 ms           gallery-service: COMMIT; (client) COMMIT;
+    3108.4 ms     0.1 ms           gallery-service: BEGIN; (client) BEGIN;
+    3108.6 ms     0.1 ms           gallery-service: ; (client) ;
+    3108.8 ms     0.1 ms           gallery-service: ROLLBACK; (client) ROLLBACK;
+    3109.0 ms     0.1 ms           gallery-service: BEGIN; (client) BEGIN;
+    3109.3 ms     0.1 ms           gallery-service: SELECT (client) SELECT upload_sagas.image_id, upload_sagas.state, upload_sag
+    3109.8 ms     1.0 ms           gallery-service: GET (client) http://consul:8500/v1/health/service/storage-service?passing
+    3111.4 ms     3.2 ms           gallery-service: DELETE (client) http://172.18.0.18:8000/objects/originals/136e900c-5b21-4de9
+    3111.9 ms     2.2 ms             storage-service: DELETE /objects/{bucket}/{key:path} (server) http://172.18.0.18:8000/objects/originals/136e900c-5b21-4de9
+    3115.2 ms     2.3 ms           gallery-service: DELETE (client) http://172.18.0.18:8000/objects/thumbs/136e900c-5b21-4de9-ac
+    3115.8 ms     1.6 ms             storage-service: DELETE /objects/{bucket}/{key:path} (server) http://172.18.0.18:8000/objects/thumbs/136e900c-5b21-4de9-ac
+    3118.1 ms     0.3 ms           gallery-service: INSERT (client) INSERT INTO saga_log (image_id, state, detail, at, by) VALUE
+    3118.7 ms     0.2 ms           gallery-service: UPDATE (client) UPDATE upload_sagas SET state=$1::VARCHAR, updated_at=$2::TI
+    3119.1 ms     1.1 ms           gallery-service: COMMIT; (client) COMMIT;
+

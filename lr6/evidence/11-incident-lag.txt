@@ -1,0 +1,47 @@
+$ python scripts/incident.py lag
+2026-12-08T22:03:58.448Z  incident lag: start
+2026-12-08T22:03:58.628Z  background load: python scripts/load.py 1800 4 --no-broken
+2026-12-08T22:03:58.634Z  waiting: the load runs: gateway:traefik_requests:rate1m above 50 req/s (up to 150 s)
+2026-12-08T22:04:33.603Z  load runs: 69 req/s on the gateway
+2026-12-08T22:04:33.603Z  FAULT: stop RabbitMQ while uploads go on
+2026-12-08T22:04:33.604Z  $ docker compose stop rabbitmq
+                          Container svitlyna-rabbitmq-1 Stopping
+                          Container svitlyna-rabbitmq-1 Stopped
+2026-12-08T22:04:35.353Z  waiting: OutboxLag firing (up to 300 s)
+2026-12-08T22:04:50.291Z  Prometheus: InfrastructureDown service=rabbitmq instance=rabbitmq:15692 -> pending (activeAt 2026-12-08T22:04:40.106, value 0.000)
+2026-12-08T22:05:20.130Z  Prometheus: InfrastructureDown service=rabbitmq instance=rabbitmq:15692 -> firing (activeAt 2026-12-08T22:04:40.106, value 0.000)
+2026-12-08T22:05:20.163Z  Alertmanager: InfrastructureDown service=rabbitmq instance=rabbitmq:15692 active
+2026-12-08T22:05:32.970Z  n8n: execution 18 success (webhook received 2026-12-08T22:05:30.057Z, finished 2026-12-08T22:05:31.732Z)
+2026-12-08T22:05:33.026Z  Gitea: issue #8 opened at 2026-12-08T22:05:31Z: InfrastructureDown: rabbitmq (rabbitmq:15692) labels ['alertmanager', 'critical', 'llm-analysis']
+2026-12-08T22:05:37.176Z  Prometheus: OutboxLag service=gallery-service -> pending (activeAt 2026-12-08T22:05:25.213, value 34.218)
+2026-12-08T22:06:07.021Z  Prometheus: OutboxLag service=gallery-service -> firing (activeAt 2026-12-08T22:05:25.213, value 66.487)
+2026-12-08T22:06:07.055Z  Alertmanager: OutboxLag service=gallery-service active
+2026-12-08T22:06:07.125Z  waiting: issue for OutboxLag in Gitea (up to 180 s)
+2026-12-08T22:06:18.097Z  n8n: execution 19 success (webhook received 2026-12-08T22:06:15.217Z, finished 2026-12-08T22:06:18.037Z)
+2026-12-08T22:06:18.162Z  Gitea: issue #9 opened at 2026-12-08T22:06:17Z: OutboxLag: gallery-service labels ['alertmanager', 'critical', 'llm-analysis']
+2026-12-08T22:06:18.208Z  snapshot GET http://localhost:9090/api/v1/alerts
+                          firing   {"alertname": "InfrastructureDown", "instance": "rabbitmq:15692", "job": "rabbitmq", "service": "rabbitmq", "severity": "critical"} activeAt=2026-12-08T22:04:40.106323377Z value=0e+00
+                          firing   {"alertname": "OutboxLag", "service": "gallery-service", "severity": "critical"} activeAt=2026-12-08T22:05:25.213428153Z value=7.6748588e+01
+2026-12-08T22:06:18.237Z  snapshot GET http://localhost:9093/api/v2/alerts
+                          active   OutboxLag fingerprint=46a89f98481627d0 startsAt=2026-12-08T22:05:55.213Z receivers=['n8n'] summary='events of gallery-service wait in the outbox for 1m 6s'
+                          active   InfrastructureDown fingerprint=f7bcc64d549f5c05 startsAt=2026-12-08T22:05:10.106Z receivers=['n8n'] summary='rabbitmq does not answer'
+2026-12-08T22:06:38.429Z  outbox now: 414 unpublished rows, oldest 103 s
+2026-12-08T22:06:38.429Z  RECOVERY: start RabbitMQ
+2026-12-08T22:06:38.429Z  $ docker compose start rabbitmq
+                          Container svitlyna-rabbitmq-1 Starting
+                          Container svitlyna-rabbitmq-1 Started
+2026-12-08T22:06:38.937Z  waiting: OutboxLag resolved and its issue closed (up to 420 s)
+2026-12-08T22:07:00.323Z  Prometheus: InfrastructureDown service=rabbitmq instance=rabbitmq:15692 -> inactive (resolved)
+2026-12-08T22:07:00.363Z  Alertmanager: InfrastructureDown service=rabbitmq instance=rabbitmq:15692 resolved
+2026-12-08T22:07:00.385Z  n8n: execution 20 success (webhook received 2026-12-08T22:07:00.064Z, finished 2026-12-08T22:07:00.279Z)
+2026-12-08T22:07:00.460Z  Gitea: issue #8 has 1 comment(s)
+2026-12-08T22:07:00.460Z  Gitea: issue #8 closed at 2026-12-08T22:07:00Z
+2026-12-08T22:07:25.998Z  Prometheus: OutboxLag service=gallery-service -> inactive (resolved)
+2026-12-08T22:07:26.025Z  Alertmanager: OutboxLag service=gallery-service resolved
+2026-12-08T22:07:45.642Z  n8n: execution 21 success (webhook received 2026-12-08T22:07:45.220Z, finished 2026-12-08T22:07:45.478Z)
+2026-12-08T22:07:45.692Z  Gitea: issue #9 has 1 comment(s)
+2026-12-08T22:07:45.692Z  Gitea: issue #9 closed at 2026-12-08T22:07:45Z
+2026-12-08T22:07:45.800Z  outbox after recovery: 0 unpublished rows, oldest 0.0 s
+2026-12-08T22:07:45.801Z  waiting: every alert of this incident resolved and its issue closed (up to 300 s)
+2026-12-08T22:07:46.193Z  background load stopped
+2026-12-08T22:07:46.302Z  incident lag: done

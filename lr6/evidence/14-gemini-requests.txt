@@ -1,0 +1,8 @@
+$ python scripts/incident_report.py gemini
+execution 7 2026-12-08T21:54:30.081Z: ok, 3157 tokens
+execution 9 2026-12-08T21:58:20.676Z: ok, 3173 tokens
+execution 10 2026-12-08T21:58:20.680Z: ok, 3582 tokens
+execution 11 2026-12-08T21:58:20.684Z: ok, 3249 tokens
+execution 18 2026-12-08T22:05:30.057Z: ok, 3043 tokens
+execution 19 2026-12-08T22:06:15.217Z: ok, 3415 tokens
+requests to Gemini recorded in the kept executions: 6

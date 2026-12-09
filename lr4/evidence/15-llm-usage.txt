@@ -1,0 +1,16 @@
+$ python scripts/llm_usage.py
+ledger ledger.jsonl: 309 requests, 2026-12-07T21:10:21 .. 2026-12-07T19:44:50Z (rows without Z are local time, UTC+2), models ['gemini-3.5-flash-lite']
+component       kind           requests    prompt   output thoughts     total
+a2a-consumer    count_tokens         22         0        0        0      3814
+a2a-consumer    generate             22     22908     1432        0     24340
+a2a-producer    count_tokens         15         0        0        0      1475
+a2a-producer    generate             15     10762      408        0     11170
+ai-smoke        count_tokens         13         0        0        0      1859
+ai-smoke        generate             13     28998      812        0     29810
+assistant       count_tokens         27         0        0        0      8162
+assistant       generate             24     52773     1031        0     53804
+assistant-mcp   count_tokens          2         0        0        0       228
+assistant-mcp   generate              2      4032       99        0      4131
+injection-demo  count_tokens         77         0        0        0     15127
+injection-demo  generate             77    166927     5924        0    172851
+generate_content: 153 requests, 296106 tokens; count_tokens: 156 requests; 429 answers: 0

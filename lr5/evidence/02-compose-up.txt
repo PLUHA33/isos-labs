@@ -1,0 +1,361 @@
+$ docker compose up -d --build --wait
+ Image svitlyna-web Building 
+ Image svitlyna-gallery-service Building 
+ Image svitlyna-storage-service Building 
+ Image svitlyna-processing-service Building 
+ Image svitlyna-sharing-service Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.95kB 0.0s done
+#1 DONE 0.0s
+
+#2 [gallery-service internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.17kB done
+#2 DONE 0.0s
+
+#3 [processing-service internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.17kB done
+#3 DONE 0.0s
+
+#4 [web internal] load build definition from Dockerfile
+#4 transferring dockerfile: 347B done
+#4 DONE 0.0s
+
+#5 [storage-service internal] load build definition from Dockerfile
+#5 transferring dockerfile: 1.17kB done
+#5 DONE 0.0s
+
+#6 [sharing-service internal] load build definition from Dockerfile
+#6 transferring dockerfile: 1.17kB done
+#6 DONE 0.0s
+
+#7 [web internal] load metadata for docker.io/nginxinc/nginx-unprivileged:1.27-alpine
+#7 DONE 0.0s
+
+#8 [web internal] load .dockerignore
+#8 transferring context: 65B done
+#8 DONE 0.0s
+
+#9 [web internal] load build context
+#9 DONE 0.0s
+
+#10 [sharing-service] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#10 ...
+
+#9 [web internal] load build context
+#9 transferring context: 168B done
+#9 DONE 0.0s
+
+#11 [web 1/2] FROM docker.io/nginxinc/nginx-unprivileged:1.27-alpine@sha256:65e3e85dbaed8ba248841d9d58a899b6197106c23cb0ff1a132b7bfe0547e4c0
+#11 resolve docker.io/nginxinc/nginx-unprivileged:1.27-alpine@sha256:65e3e85dbaed8ba248841d9d58a899b6197106c23cb0ff1a132b7bfe0547e4c0 0.0s done
+#11 DONE 0.0s
+
+#12 [web 2/2] COPY --chown=nginx:nginx static/ /usr/share/nginx/html/
+#12 CACHED
+
+#13 [web] exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:ad959e99fe61e7aa78655722211dffcf2fa331d526cf93d985f4d47c60cbde0e done
+#13 exporting config sha256:48ff902a2c8af26cf6f98c8e723a83c05b081f94576880d5f0a4bb819120d862 done
+#13 exporting attestation manifest sha256:dfa6ec820a827397e1fb1453fad01a9e50d561a16c49bded657ab4966286e05d 0.0s done
+#13 exporting manifest list sha256:a80440a3d966ca39fcdf08549d2141d5cb27179ea3bf411fc8c766eaf7e49fc9 0.0s done
+#13 naming to docker.io/library/svitlyna-web:latest done
+#13 unpacking to docker.io/library/svitlyna-web:latest 0.0s done
+#13 DONE 0.1s
+
+#14 [web] resolving provenance for metadata file
+#14 DONE 0.0s
+
+#10 [sharing-service] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#10 DONE 0.9s
+
+#15 [storage-service] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#15 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#15 CACHED
+
+#16 [storage-service internal] load metadata for docker.io/library/python:3.12-slim
+#16 ...
+
+#17 [storage-service context common] load .dockerignore
+#17 transferring common: 2B done
+#17 DONE 0.1s
+
+#16 [processing-service internal] load metadata for docker.io/library/python:3.12-slim
+#16 DONE 0.6s
+
+#18 [gallery-service internal] load metadata for ghcr.io/astral-sh/uv:0.9.5
+#18 DONE 0.6s
+
+#19 [storage-service internal] load .dockerignore
+#19 transferring context: 103B done
+#19 DONE 0.0s
+
+#20 [processing-service internal] load .dockerignore
+#20 transferring context: 103B done
+#20 DONE 0.0s
+
+#21 [sharing-service internal] load .dockerignore
+#21 transferring context: 103B done
+#21 DONE 0.0s
+
+#22 [gallery-service internal] load .dockerignore
+#22 transferring context: 103B done
+#22 DONE 0.0s
+
+#23 [processing-service context common] load from client
+#23 DONE 0.0s
+
+#24 [storage-service internal] load build context
+#24 transferring context: 152B done
+#24 DONE 0.0s
+
+#25 [processing-service internal] load build context
+#25 transferring context: 152B done
+#25 DONE 0.0s
+
+#26 [processing-service builder 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#26 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#26 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#26 DONE 0.0s
+
+#27 [gallery-service] FROM ghcr.io/astral-sh/uv:0.9.5@sha256:f459f6f73a8c4ef5d69f4e6fbbdb8af751d6fa40ec34b39a1ab469acd6e289b7
+#27 resolve ghcr.io/astral-sh/uv:0.9.5@sha256:f459f6f73a8c4ef5d69f4e6fbbdb8af751d6fa40ec34b39a1ab469acd6e289b7 0.0s done
+#27 DONE 0.0s
+
+#23 [gallery-service context common] load from client
+#23 transferring common: 438B done
+#23 DONE 0.0s
+
+#28 [storage-service builder 5/6] COPY pyproject.toml uv.lock ./
+#28 CACHED
+
+#29 [storage-service builder 6/6] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --frozen --no-dev --no-editable
+#29 CACHED
+
+#30 [storage-service stage-1 4/5] COPY --from=builder /app/.venv /app/.venv
+#30 CACHED
+
+#31 [processing-service stage-1 4/5] COPY --from=builder /app/.venv /app/.venv
+#31 CACHED
+
+#32 [processing-service builder 5/6] COPY pyproject.toml uv.lock ./
+#32 CACHED
+
+#33 [processing-service builder 6/6] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --frozen --no-dev --no-editable
+#33 CACHED
+
+#34 [storage-service stage-1 5/5] COPY app ./app
+#34 CACHED
+
+#35 [processing-service stage-1 5/5] COPY app ./app
+#35 CACHED
+
+#36 [sharing-service internal] load build context
+#36 transferring context: 181B done
+#36 DONE 0.0s
+
+#37 [gallery-service internal] load build context
+#37 transferring context: 212B done
+#37 DONE 0.0s
+
+#38 [sharing-service builder 6/6] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --frozen --no-dev --no-editable
+#38 CACHED
+
+#39 [sharing-service builder 5/6] COPY pyproject.toml uv.lock ./
+#39 CACHED
+
+#40 [sharing-service stage-1 4/5] COPY --from=builder /app/.venv /app/.venv
+#40 CACHED
+
+#41 [sharing-service stage-1 5/5] COPY app ./app
+#41 CACHED
+
+#42 [gallery-service builder 4/6] COPY --from=common . /libs/svitlyna-common
+#42 CACHED
+
+#43 [gallery-service builder 6/6] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --frozen --no-dev --no-editable
+#43 CACHED
+
+#44 [gallery-service stage-1 2/5] RUN useradd --system --uid 10001 --no-create-home app
+#44 CACHED
+
+#45 [gallery-service stage-1 3/5] WORKDIR /app
+#45 CACHED
+
+#46 [gallery-service stage-1 4/5] COPY --from=builder /app/.venv /app/.venv
+#46 CACHED
+
+#47 [gallery-service builder 2/6] COPY --from=ghcr.io/astral-sh/uv:0.9.5 /uv /bin/uv
+#47 CACHED
+
+#48 [gallery-service builder 5/6] COPY pyproject.toml uv.lock ./
+#48 CACHED
+
+#49 [gallery-service builder 3/6] WORKDIR /app
+#49 CACHED
+
+#50 [gallery-service stage-1 5/5] COPY app ./app
+#50 CACHED
+
+#51 [sharing-service] exporting to image
+#51 exporting layers done
+#51 exporting manifest sha256:6e6ab5c56b3f314fbce3d6c43c1ab1ae3a0525a1adf4524a5041b7dc2fcb5e4b 0.0s done
+#51 exporting config sha256:70b1adc6036c97d724055c9ce3c5c1ab26c9e04593dc7e3c149f6a52f567fa66 0.0s done
+#51 exporting attestation manifest sha256:23c87ef94595547a13058973cb8b45d49f3fcc974d1cf698d6c829c486e1e1bc
+#51 ...
+
+#52 [processing-service] exporting to image
+#52 exporting layers done
+#52 exporting manifest sha256:aeebf754374c93751fad4d72026667f946b296905683d7eb11bbca69acd0a64f done
+#52 exporting config sha256:beb2bc674972ecc90de411859954841e2e7efd5bc6ee0d479953d03fef1d2813 done
+#52 exporting attestation manifest sha256:954c9592275132e0087b68820607586337d0f71b411aa2f936bfdcaf076ea119 0.1s done
+#52 exporting manifest list sha256:14d3bd19290c47533a3905a99b481724c8ae0b20ccac8ba813976f9557a54cf1 0.0s done
+#52 naming to docker.io/library/svitlyna-processing-service:latest 0.0s done
+#52 unpacking to docker.io/library/svitlyna-processing-service:latest 0.0s done
+#52 DONE 0.3s
+
+#53 [storage-service] exporting to image
+#53 exporting layers done
+#53 exporting manifest sha256:61be6f29966c7473ea0735e472117c8efd63e1dddea7fe8399c470ecb1c151f4 done
+#53 exporting config sha256:8cad22cb27c190bd58a3180c182ef2b4187f2556e731752937760838c5cc795e done
+#53 exporting attestation manifest sha256:4ab1fc5b443e301c425e008c44eb3b41ece8fba5b80b877fe151b7fa99ff9b34 0.1s done
+#53 exporting manifest list sha256:d0c7ad7c50ef5ad0e365f1fdb9abe758260cd761240ce55994b9b6290989b6d4 0.1s done
+#53 naming to docker.io/library/svitlyna-storage-service:latest 0.0s done
+#53 unpacking to docker.io/library/svitlyna-storage-service:latest 0.0s done
+#53 DONE 0.3s
+
+#51 [sharing-service] exporting to image
+#51 exporting attestation manifest sha256:23c87ef94595547a13058973cb8b45d49f3fcc974d1cf698d6c829c486e1e1bc 0.1s done
+#51 exporting manifest list sha256:59dd27fd12275d5993524f07d3cffa999a29965ffedd6db8ab6dcd2bd087dde4
+#51 exporting manifest list sha256:59dd27fd12275d5993524f07d3cffa999a29965ffedd6db8ab6dcd2bd087dde4 0.0s done
+#51 naming to docker.io/library/svitlyna-sharing-service:latest 0.0s done
+#51 unpacking to docker.io/library/svitlyna-sharing-service:latest 0.0s done
+#51 DONE 0.3s
+
+#54 [gallery-service] exporting to image
+#54 exporting layers done
+#54 exporting manifest sha256:4fb875cdb8a340113fb5bb066796506b60529a37471b52efbcfba4063333ffe5 0.0s done
+#54 exporting config sha256:e5aa77d26a974d8bbc7258f2caa729d7938589bc736a6e36ad4f3d6721bdaa5f 0.0s done
+#54 exporting attestation manifest sha256:a190cb018152458a055a6449e95b2544a896c6f73539cbcf8881acfc83821f22 0.1s done
+#54 exporting manifest list sha256:84fcddfbc17eb85d2ceba7b6e740d5b4bc32b671bb11225a1a9c652652340673 0.0s done
+#54 naming to docker.io/library/svitlyna-gallery-service:latest 0.0s done
+#54 unpacking to docker.io/library/svitlyna-gallery-service:latest 0.0s done
+#54 DONE 0.3s
+
+#55 [processing-service] resolving provenance for metadata file
+#55 DONE 0.0s
+
+#56 [storage-service] resolving provenance for metadata file
+#56 DONE 0.1s
+
+#57 [sharing-service] resolving provenance for metadata file
+#57 DONE 0.0s
+
+#58 [gallery-service] resolving provenance for metadata file
+#58 DONE 0.0s
+ Image svitlyna-processing-service Built 
+ Image svitlyna-web Built 
+ Image svitlyna-sharing-service Built 
+ Image svitlyna-storage-service Built 
+ Image svitlyna-gallery-service Built 
+ Network svitlyna_default Creating 
+ Network svitlyna_default Created 
+ Volume svitlyna_rabbitmq-data Creating 
+ Volume svitlyna_rabbitmq-data Created 
+ Volume svitlyna_postgres-data Creating 
+ Volume svitlyna_postgres-data Created 
+ Volume svitlyna_minio-data Creating 
+ Volume svitlyna_minio-data Created 
+ Container svitlyna-consul-1 Creating 
+ Container svitlyna-web-1 Creating 
+ Container svitlyna-postgres-1 Creating 
+ Container svitlyna-minio-1 Creating 
+ Container svitlyna-rabbitmq-1 Creating 
+ Container svitlyna-consul-1 Created 
+ Container svitlyna-traefik-1 Creating 
+ Container svitlyna-web-1 Created 
+ Container svitlyna-postgres-1 Created 
+ Container svitlyna-keycloak-1 Creating 
+ Container svitlyna-rabbitmq-1 Created 
+ Container svitlyna-sharing-service-1 Creating 
+ Container svitlyna-gallery-service-1 Creating 
+ Container svitlyna-processing-service-1 Creating 
+ Container svitlyna-minio-1 Created 
+ Container svitlyna-storage-service-1 Creating 
+ Container svitlyna-traefik-1 Created 
+ Container svitlyna-keycloak-1 Created 
+ Container svitlyna-storage-service-1 Created 
+ Container svitlyna-gallery-service-1 Created 
+ Container svitlyna-sharing-service-1 Created 
+ Container svitlyna-processing-service-1 Created 
+ Container svitlyna-rabbitmq-1 Starting 
+ Container svitlyna-postgres-1 Starting 
+ Container svitlyna-web-1 Starting 
+ Container svitlyna-consul-1 Starting 
+ Container svitlyna-minio-1 Starting 
+ Container svitlyna-web-1 Started 
+ Container svitlyna-rabbitmq-1 Started 
+ Container svitlyna-minio-1 Started 
+ Container svitlyna-postgres-1 Started 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-consul-1 Started 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-minio-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-minio-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-keycloak-1 Starting 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-traefik-1 Starting 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-keycloak-1 Started 
+ Container svitlyna-traefik-1 Started 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-storage-service-1 Starting 
+ Container svitlyna-sharing-service-1 Starting 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-processing-service-1 Starting 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-gallery-service-1 Starting 
+ Container svitlyna-storage-service-1 Started 
+ Container svitlyna-sharing-service-1 Started 
+ Container svitlyna-gallery-service-1 Started 
+ Container svitlyna-processing-service-1 Started 
+ Container svitlyna-web-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-keycloak-1 Waiting 
+ Container svitlyna-storage-service-1 Waiting 
+ Container svitlyna-processing-service-1 Waiting 
+ Container svitlyna-gallery-service-1 Waiting 
+ Container svitlyna-minio-1 Waiting 
+ Container svitlyna-traefik-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-sharing-service-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-web-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-minio-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-traefik-1 Healthy 
+ Container svitlyna-processing-service-1 Healthy 
+ Container svitlyna-gallery-service-1 Healthy 
+ Container svitlyna-sharing-service-1 Healthy 
+ Container svitlyna-storage-service-1 Healthy 
+ Container svitlyna-keycloak-1 Healthy 

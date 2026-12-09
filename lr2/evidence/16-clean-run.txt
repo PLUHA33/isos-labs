@@ -1,0 +1,36 @@
+$ docker compose down -v
+ Volume svitlyna_minio-data Removed 
+ Volume svitlyna_postgres-data Removed 
+ Network svitlyna_default Removed 
+$ docker compose up -d --build
+ Container svitlyna-storage-service-1 Started 
+ Container svitlyna-processing-service-1 Started 
+ Container svitlyna-gallery-service-1 Started 
+ Container svitlyna-sharing-service-1 Started 
+$ docker compose ps --format "{{.Service}} {{.Status}}"
+consul Up 31 seconds (healthy)
+gallery-service Up 20 seconds (healthy)
+minio Up 31 seconds (healthy)
+postgres Up 31 seconds (healthy)
+processing-service Up 20 seconds (healthy)
+rabbitmq Up 31 seconds (healthy)
+sharing-service Up 20 seconds (healthy)
+storage-service Up 20 seconds (healthy)
+traefik Up 25 seconds (healthy)
+web Up 31 seconds (healthy)
+$ python scripts/smoke.py
+album created: 707940c8-8679-477d-a4f4-5ccdab42526c
+uploaded 104961 bytes, image 3fe27085-95fa-4b7a-86f9-f40acd288a0d status PENDING
+status READY after 0.5s, 800x600, processed by 19ec80b8a4a8
+thumbnail: 5763 bytes, image/jpeg
+share link: /s/MwaIVDYyt0C0In-fUpP70Q (status ACTIVE)
+public link opened: 200, 104961 bytes, identical to original; served by sharing-service@3c0017c204d8 via gallery-service@fdc2b4837397
+demo chain: client -> sharing-service@3c0017c204d8 -> gallery-service@fdc2b4837397 -> storage-service@1c0dd1a306cc
+after delete the link returns 410
+SMOKE OK in 2.3s
+$ curl -s -o /dev/null -w "%{http_code} %{content_type}" localhost:8080/
+200 text/html
+$ curl -s -X DELETE -D - -o /dev/null localhost:8080/api/storage/objects/originals/x  (falls through to web/nginx, storage not reached)
+HTTP/1.1 405 Method Not Allowed
+Content-Length: 157
+Content-Type: text/html

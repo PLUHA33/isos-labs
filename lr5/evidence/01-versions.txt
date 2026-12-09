@@ -1,0 +1,28 @@
+$ docker version --format 'docker client {{.Client.Version}}, server {{.Server.Version}}'
+docker client 29.5.2, server 29.5.2
+$ docker compose config --images | sort
+hashicorp/consul:1.21
+pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+postgres:17-alpine
+quay.io/keycloak/keycloak:26.8.2
+rabbitmq:4.1-management-alpine
+svitlyna-gallery-service
+svitlyna-processing-service
+svitlyna-sharing-service
+svitlyna-storage-service
+svitlyna-web
+traefik:v3.5
+$ docker compose logs keycloak | grep -o 'Keycloak [0-9.]* on JVM (powered by Quarkus [0-9.]*)' | head -1
+Keycloak 26.8.2 on JVM (powered by Quarkus 3.40.1.1)
+$ docker compose exec -T gallery-service python -c "import importlib.metadata as m; [print(p, m.version(p)) for p in ('fastapi', 'starlette', 'pyjwt', 'cryptography', 'httpx', 'uvicorn')]"
+fastapi 0.165.0
+starlette 1.10.0
+pyjwt 2.15.1
+cryptography 51.0.1
+httpx 0.29.0
+uvicorn 0.55.0
+$ uv run --with playwright python -c "import importlib.metadata as m; from playwright.sync_api import sync_playwright; p = sync_playwright().start(); b = p.chromium.launch(); print('playwright', m.version('playwright'), 'chromium', b.version); b.close(); p.stop()"
+playwright 1.65.2 chromium 159.0.8154.6
+$ python --version; uv --version
+Python 3.12.9
+uv 0.12.0 (b88d7c5c4 2026-07-28 x86_64-pc-windows-msvc)

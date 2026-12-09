@@ -1,0 +1,16 @@
+$ docker compose exec -T n8n n8n export:workflow --id=svitlynaIncident --output=/tmp/export.json
+Successfully exported 1 workflow.
+$ docker compose exec -T n8n cat /tmp/export.json > /f/labs/isos/labs/lr6/evidence/n8n-workflow-export.json
+$ python -c "import json; e = json.load(open('../evidence/n8n-workflow-export.json', encoding='utf-8')); e = e[0] if isinstance(e, list) else e; print('exported:', e['name'], 'active', e.get('active'), len(e['nodes']), 'nodes'); print('credentials referenced:', sorted({k for n in e['nodes'] for k in n.get('credentials', {})}) or 'none')"
+exported: Alertmanager -> Gitea incidents active True 21 nodes
+credentials referenced: none
+$ grep -o '\$env\.[A-Z_]*' /f/labs/isos/labs/lr6/evidence/n8n-workflow-export.json | sort | uniq -c
+      3 $env.GEMINI_API_KEY
+      3 $env.GEMINI_MODEL
+      7 $env.GITEA_REPO
+      7 $env.GITEA_TOKEN
+      7 $env.GITEA_URL
+      1 $env.GRAFANA_URL
+      1 $env.LOKI_URL
+      1 $env.PROMETHEUS_URL
+      1 $env.TEMPO_URL

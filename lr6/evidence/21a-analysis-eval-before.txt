@@ -1,0 +1,335 @@
+# earlier measurement, 2026-12-08 22:36-22:42 (UTC+2), workflow before the deviation marks and the window of the facts;
+# 21-analysis-eval.txt then 21b-analysis-eval-negative.txt of that run, unchanged
+
+$ python scripts/obs_smoke.py
+2026-12-08T20:35:43.102Z  Prometheus: 10 targets, all up: observability 4, rabbitmq 1, services 4, traefik 1
+2026-12-08T20:35:43.264Z  GET /api/gallery/albums -> 200, X-Trace-Id 32bb019b4608a2d2d38814e86a2af413
+2026-12-08T20:35:43.294Z  metric traefik_entrypoint_requests_total{entrypoint="web"}: 16 series
+2026-12-08T20:35:43.326Z  metric svitlyna_http_request_duration_seconds_count{service="gallery-service"}: 12 series
+2026-12-08T20:35:43.357Z  metric process_resident_memory_bytes{job="services"}: 4 series
+2026-12-08T20:35:43.389Z  metric svitlyna_outbox_lag_seconds{service="gallery-service"}: 1 series
+2026-12-08T20:35:43.420Z  metric svitlyna_sagas_open{service="gallery-service"}: 1 series
+2026-12-08T20:35:43.453Z  metric rabbitmq_queue_messages_ready{queue="processing.image-events"}: 1 series
+2026-12-08T20:35:43.481Z  metric gateway:traefik_latency_seconds:p99: 1 series
+2026-12-08T20:35:43.507Z  metric service:svitlyna_http_requests:rate1m: 3 series
+2026-12-08T20:35:43.534Z  metric service:svitlyna_instances:up: 4 series
+2026-12-08T20:35:43.538Z  GET /api/gallery/metrics through the gateway -> 404 (metrics are not published)
+2026-12-08T20:35:43.540Z  GET /api/sharing/metrics through the gateway -> 404 (metrics are not published)
+2026-12-08T20:35:45.961Z  Loki: 2 lines with trace_id 32bb019b4608a2d2d38814e86a2af413 from gallery-service, traefik
+2026-12-08T20:35:48.029Z  Tempo: trace 32bb019b4608a2d2d38814e86a2af413: 9 spans, services gallery-service, traefik
+2026-12-08T20:35:48.065Z  Loki: 21 container start events from docker-events, e.g. start svitlyna-rabbitmq-1
+2026-12-08T20:35:48.123Z  validator of the model answers (node scripts/check_validator.mjs, no request to Gemini): validator: all 6 cases as expected
+2026-12-08T20:35:48.152Z  rules: 26 recording, 8 alerting (GatewayErrorRate, GatewayHighLatency, ServiceHighLatency, InstanceDown, ServiceDown, InfrastructureDown, OutboxLag, DeadLettersWaiting)
+2026-12-08T20:35:48.209Z  Alertmanager 0.35.1: cluster ready, receivers ['n8n'] (webhook URL is masked by the API)
+2026-12-08T20:35:48.236Z  POST http://localhost:9093/api/v2/alerts: ObsSmoke0a2194 firing
+2026-12-08T20:36:00.571Z  Gitea: issue #8 'ObsSmoke0a2194: gallery-service' opened at 2026-12-08T20:35:59Z, labels ['alertmanager', 'warning']
+2026-12-08T20:36:00.633Z  repeated firing notification of the same alert sent to the n8n webhook
+2026-12-08T20:36:00.720Z  deduplication: still 1 issue for fingerprint 34844d048c38d969, #8 got a comment
+2026-12-08T20:36:00.746Z  POST http://localhost:9093/api/v2/alerts: ObsSmoke0a2194 with endsAt now (resolved)
+2026-12-08T20:36:29.469Z  Gitea: issue #8 closed at 2026-12-08T20:36:28Z, 2 comments, labels ['alertmanager', 'resolved', 'warning']
+OBS SMOKE OK in 46.4s
+$ python scripts/analysis_eval.py 5
+model gemini-3.5-flash-lite, 5 runs per incident, 1 for the negative case, pause 6 s
+
+=== negative: ObsSmoke0a2194 of gallery-service, n8n execution 15, 29 facts
+  E1 [alert] alert ObsSmoke0a2194 (firing), labels alertname=ObsSmoke0a2194, analysis=off, service=gallery-service, severity=warning; value: 1; firing since 2026-1
+  E2 [up] up{service="storage-service", instance="56a8bdf23b97"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+  E3 [up] up{service="gallery-service", instance="0a766f1c8518"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+  E4 [instances] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processi
+  E5 [infrastructure] up of the infrastructure: rabbitmq 1, traefik 1
+  E6 [alerts] alerts firing now: none
+  E7 [restarts] instances started in the last 15 min (process_start_time_seconds): gallery-service 0a766f1c8518 324 s ago
+  E8 [latency] p99 over 1 min: gateway 96 ms (gateway:traefik_latency_seconds:p99); sharing-service 133 ms, storage-service 23 ms, gallery-service 75 ms (service:svi
+  E9 [errors] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): sharing-service 0.0 %, storage-service 0.0 %, gallery-service 0.0 %
+  E10 [routes] p99 by route of gallery-service over 2 min (svitlyna_http_request_duration_seconds): /albums/{album_id}/images 143 ms, /quota 70 ms, /internal/images/
+  E11 [outbox] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) gallery-service 0 ms, processing-service 0 ms; unpublished rows (service:svit
+  E12 [queues] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): gallery.image-results 0, processing.image-events.dlq 0, gallery.image-results.dlq 0, 
+  E13 [container-events] container events of svitlyna-gallery-service-1 (gallery-service) in the last 15 min: 20:28:03.874 stop; 20:28:04.374 start; 20:30:33.187 kill signal=1
+  E14 [container-events] container events of svitlyna-gallery-service-2 (gallery-service) in the last 15 min: 20:21:16.436 kill signal=15; 20:21:17.430 die exit_code=0; 20:21:
+  E15 [container-events] container events of svitlyna-gallery-service-3 (gallery-service) in the last 15 min: 20:21:16.656 kill signal=15; 20:21:17.411 die exit_code=0; 20:21:
+  E16 [log] log of gallery-service: 20:24:22.469 c062f7f73ad8 INFO uvicorn.error: Application startup complete.
+  E17 [log] log of gallery-service: 20:28:05.180 9ddaa730ade0 WARNING svitlyna.startup: non-default diagnostic setting FAULT_DELAY_MS=1500: every API request is d
+  E18 [log] log of gallery-service: 20:28:05.455 9ddaa730ade0 INFO uvicorn.error: Application startup complete.
+  E19 [log] log of gallery-service: 20:28:05.455 9ddaa730ade0 INFO svitlyna_common.consul: registered gallery-service-9ddaa730ade0 at 172.18.0.17:8000 in Consul
+  E20 [log] log of gallery-service: 20:30:35.706 0a766f1c8518 INFO uvicorn.error: Application startup complete.
+  E21 [log] log of gallery-service: 20:30:35.706 0a766f1c8518 INFO svitlyna_common.consul: registered gallery-service-0a766f1c8518 at 172.18.0.17:8000 in Consul
+  E22 [log] log of gallery-service: 20:35:21.155 0a766f1c8518 WARNING gallery-service.saga: late image.processed 68cd16ca-92a3-4c95-b93f-ab9f73f97f36 for REJECTED
+  E23 [log] log of gallery-service: 20:35:21.201 0a766f1c8518 WARNING gallery-service.saga: late image.processed 3f05a483-67eb-441c-9fc5-da2ff7857c04 for REJECTED
+  E24 [log] log of gallery-service: 20:35:21.251 0a766f1c8518 WARNING gallery-service.saga: late image.processed ac951072-c2cf-4ec2-8aa8-d0bf5e18c3cc for REJECTED
+  E25 [log] log of gallery-service: 20:35:21.276 0a766f1c8518 WARNING gallery-service.saga: late image.processed f126c6c3-7397-4374-af8a-dd8aac06f190 for REJECTED
+  E26 [log] log of gallery-service: 20:35:21.311 0a766f1c8518 WARNING gallery-service.saga: late image.processed 1f273cc5-7c2a-46b5-8e71-5a635a803650 for REJECTED
+  E27 [log] log of gallery-service: 20:35:24.629 0a766f1c8518 WARNING gallery-service.saga: saga 43a5059a-452c-49cf-a193-15d0d115f1d5 compensating: dead letter fr
+  E28 [log] log of gallery-service: 20:35:28.206 0a766f1c8518 WARNING gallery-service.saga: saga 268fa435-cd37-4b30-81ba-5eb10da395bc compensating: dead letter fr
+  E29 [log] log of gallery-service: 20:35:31.723 0a766f1c8518 WARNING gallery-service.saga: saga c3b54543-a24b-45d2-852b-a4847ae390a9 compensating: dead letter fr
+  earlier run 1: WRONG
+    Ось аналіз та інструкції для інженера на зміні: Найімовірніша причина: сповіщення `ObsSmoke0a2194` є плановим димовим тестом (`scripts/obs_smoke.py`), який перевіряє вебхуки, дедуплікацію та закриття алертів, тому помилок у логах `gallery-service` немає, а всі зображення оброблено успішно (статус RE
+  current run 1: WRONG, check failed: ['cause not in Ukrainian']
+    [medium] Alert ObsSmoke0a2194 firing due to smoke test checks on gallery-service (E1) which experienced container restarts and diagnostic delay settings (E17, E20).
+
+=== replication lag: OutboxLag of gallery-service, n8n execution 12, 29 facts
+  E1 [alert] alert OutboxLag (firing), labels alertname=OutboxLag, service=gallery-service, severity=critical; value: oldest unpublished event = 1m 6s; firing sinc
+  E2 [up] up{service="storage-service", instance="56a8bdf23b97"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+  E3 [up] up{service="gallery-service", instance="0a766f1c8518"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+  E4 [instances] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processi
+  E5 [infrastructure] up of the infrastructure: rabbitmq 0, traefik 1
+  E6 [alerts] alerts firing now: InfrastructureDown{service=rabbitmq, instance=rabbitmq:15692}; OutboxLag{service=gallery-service}
+  E7 [restarts] instances started in the last 15 min (process_start_time_seconds): gallery-service 0a766f1c8518 201 s ago
+  E8 [latency] p99 over 1 min: gateway 63 ms (gateway:traefik_latency_seconds:p99); sharing-service 71 ms, storage-service 23 ms, gallery-service 53 ms (service:svit
+  E9 [errors] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): sharing-service 0.0 %, storage-service 0.0 %, gallery-service 0.0 %
+  E10 [routes] p99 by route of gallery-service over 2 min (svitlyna_http_request_duration_seconds): /albums/{album_id}/images 96 ms, /quota 48 ms, /images/{image_id}
+  E11 [outbox] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) gallery-service 76.88 s, processing-service 0 ms; unpublished rows (service:s
+  E12 [queues] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): no data (RabbitMQ is not scraped)
+  E13 [container-events] container events of svitlyna-gallery-service-1 (gallery-service) in the last 15 min: 20:28:03.874 stop; 20:28:04.374 start; 20:30:33.187 kill signal=1
+  E14 [container-events] container events of svitlyna-gallery-service-2 (gallery-service) in the last 15 min: 20:21:16.436 kill signal=15; 20:21:17.430 die exit_code=0; 20:21:
+  E15 [container-events] container events of svitlyna-gallery-service-3 (gallery-service) in the last 15 min: 20:21:16.656 kill signal=15; 20:21:17.411 die exit_code=0; 20:21:
+  E16 [log] log of gallery-service: 20:24:22.469 c062f7f73ad8 INFO uvicorn.error: Application startup complete.
+  E17 [log] log of gallery-service: 20:28:05.180 9ddaa730ade0 WARNING svitlyna.startup: non-default diagnostic setting FAULT_DELAY_MS=1500: every API request is d
+  E18 [log] log of gallery-service: 20:28:05.455 9ddaa730ade0 INFO uvicorn.error: Application startup complete.
+  E19 [log] log of gallery-service: 20:28:05.455 9ddaa730ade0 INFO svitlyna_common.consul: registered gallery-service-9ddaa730ade0 at 172.18.0.17:8000 in Consul
+  E20 [log] log of gallery-service: 20:30:35.706 0a766f1c8518 INFO uvicorn.error: Application startup complete.
+  E21 [log] log of gallery-service: 20:30:35.706 0a766f1c8518 INFO svitlyna_common.consul: registered gallery-service-0a766f1c8518 at 172.18.0.17:8000 in Consul
+  E22 [log] log of gallery-service: 20:33:27.498 0a766f1c8518 ERROR aiormq.connection: error when creating transport: <AMQPConnectionError: (-2, 'Name or service 
+  E23 [log] log of gallery-service: 20:33:27.503 0a766f1c8518 WARNING aio_pika.robust_connection: Connection attempt to "amqp://svitlyna:******@rabbitmq:5672/" fa
+  E24 [log] log of gallery-service: 20:33:35.785 0a766f1c8518 ERROR aiormq.connection: error when creating transport: <AMQPConnectionError: (-2, 'Name or service 
+  E25 [log] log of gallery-service: 20:33:35.785 0a766f1c8518 WARNING aio_pika.robust_connection: Connection attempt to "amqp://svitlyna:******@rabbitmq:5672/" fa
+  E26 [log] log of gallery-service: 20:33:44.133 0a766f1c8518 ERROR aiormq.connection: error when creating transport: <AMQPConnectionError: (-2, 'Name or service 
+  E27 [log] log of gallery-service: 20:33:44.134 0a766f1c8518 WARNING aio_pika.robust_connection: Connection attempt to "amqp://svitlyna:******@rabbitmq:5672/" fa
+  E28 [log] log of gallery-service: 20:33:52.459 0a766f1c8518 ERROR aiormq.connection: error when creating transport: <AMQPConnectionError: (-2, 'Name or service 
+  E29 [log] log of gallery-service: 20:33:52.462 0a766f1c8518 WARNING aio_pika.robust_connection: Connection attempt to "amqp://svitlyna:******@rabbitmq:5672/" fa
+  earlier run 1: right
+    Найімовірніша причина: брокер повідомлень (RabbitMQ) недоступний або перевантажений, через що `gallery-service` не може опублікувати події з transactional outbox, і старі незавершені події перевищили ліміт у 30 секунд (затримка досягла 1m 6s). Перевірте статус RabbitMQ утилітою docker compose: `dock
+  earlier run 2: right
+    Найімовірніша причина: проблема з підключенням `gallery-service` до брокера повідомлень (RabbitMQ недоступний), через що outbox-релей не може опублікувати події, а саги зупинилися. Перевірка статусу RabbitMQ (dashboard panel): перевірте сторінку Overview та графіки підключень у RabbitMQ Management U
+  earlier run 3: right, invented ['rabbitmq_connection_blocked_duration_seconds_total']
+    Ймовірна причина: релей Outbox у `gallery-service` не може опублікувати події через проблеми з брокером повідомлень (RabbitMQ), що зупиняє саги (найстаріша неопублікована подія перевищила 30 с). У логах відсутні помилки зв'язку, але нові події з POST-запитів накопичуються. Перші три перевірки для ін
+  earlier run 4: right
+    Імовірною причиною алерта `Outbox` затримки є тимчасова недоступність брокера повідомлень (RabbitMQ) або проблеми у фоновому процесі relay, через що події з транзакційного outbox не публікуються довше 30 секунд. Перші три перевірки для інженера: 1. Дашборд RabbitMQ або відповідна панель моніторингу 
+  earlier run 5: WRONG, invented ['svitlyna_outbox_oldest_event_age_seconds']
+    Найімовірніша причина: проблема з підключенням до RabbitMQ або зависання процесу outbox-relay у `gallery-service`, через що події не публікуються і перевищують ліміт у 30 секунд. 1. Перевірити дашборд RabbitMQ: стан черг, наявність підключень від `gallery-service` та чи немає заблокованих з'єднань. 
+  current run 1: right
+    [high] Помилка OutboxLag у gallery-service виникає через те, що брокер RabbitMQ недоступний (InfrastructureDown) [E1, E5, E6], що призводить до неможливості публікації подій з outbox таблиці [E1, E11] через помилки з'єднання з RabbitMQ [E22, E23].
+  current run 2: right
+    [high] Сповіщення OutboxLag виникає через те, що RabbitMQ недоступний (infrastructure up: rabbitmq 0) (E1, E5, E6), через що gallery-service не може підключитись до брокера повідомлень (Name or service not known) (E22, E23) і публікувати події з outbox (E11).
+  current run 3: right
+    [high] Помилка OutboxLag у gallery-service виникла через те, що RabbitMQ недоступний (InfrastructureDown) (E1, E5, E6), через що gallery-service не може підключитись до брокера повідомлень (E22, E23) та публікувати події з outbox (E11).
+  current run 4: right
+    [high] Помилка OutboxLag у gallery-service виникла через те, що сервіс RabbitMQ недоступний (InfrastructureDown, up = 0) [E1, E5, E6], що призводить до неможливості публікації подій з outbox (помилки підключення AMQPConnectionError) [E22, E23].
+  current run 5: right
+    [high] Сповіщення OutboxLag виникає через те, що RabbitMQ недоступний (infrastructure up = 0) (E1, E5, E6), що спричиняє помилки підключення AMQP у логах gallery-service (E22-E29), через що outbox-релей не може публікувати події (E1).
+
+=== high latency: ServiceHighLatency of gallery-service, n8n execution 5, 29 facts
+  E1 [alert] alert ServiceHighLatency (firing), labels alertname=ServiceHighLatency, service=gallery-service, severity=warning; value: p99 = 2.49s; firing since 20
+  E2 [up] up{service="storage-service", instance="56a8bdf23b97"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+  E3 [up] up{service="gallery-service", instance="9ddaa730ade0"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+  E4 [instances] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processi
+  E5 [infrastructure] up of the infrastructure: rabbitmq 1, traefik 1
+  E6 [alerts] alerts firing now: ServiceHighLatency{service=gallery-service}
+  E7 [restarts] instances started in the last 15 min (process_start_time_seconds): gallery-service 9ddaa730ade0 107 s ago
+  E8 [latency] p99 over 1 min: gateway 2.49 s (gateway:traefik_latency_seconds:p99); sharing-service 2.49 s, storage-service 9 ms, gallery-service 2.49 s (service:sv
+  E9 [errors] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): sharing-service 0.0 %, storage-service 0.0 %, gallery-service 0.0 %
+  E10 [routes] p99 by route of gallery-service over 2 min (svitlyna_http_request_duration_seconds): /images/{image_id}/content 2.49 s, /images/{image_id} 2.49 s, /al
+  E11 [outbox] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) gallery-service 0 ms, processing-service 0 ms; unpublished rows (service:svit
+  E12 [queues] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): gallery.image-results 0, processing.image-events.dlq 0, gallery.image-results.dlq 0, 
+  E13 [container-events] container events of svitlyna-gallery-service-1 (gallery-service) in the last 15 min: 20:24:20.626 stop; 20:24:21.772 start; 20:28:03.354 kill signal=1
+  E14 [container-events] container events of svitlyna-gallery-service-2 (gallery-service) in the last 15 min: 20:18:31.645 start; 20:21:16.436 kill signal=15; 20:21:17.430 die
+  E15 [container-events] container events of svitlyna-gallery-service-3 (gallery-service) in the last 15 min: 20:18:31.384 start; 20:21:16.656 kill signal=15; 20:21:17.411 die
+  E16 [log] log of gallery-service: 20:24:03.802 1a16c5aa4a3b INFO uvicorn.error: Application startup complete.
+  E17 [log] log of gallery-service: 20:24:09.038 1a16c5aa4a3b WARNING gallery-service.saga: saga abd6dc21-e9af-4a6b-9d1e-ca12317a1f3b compensating: dead letter fr
+  E18 [log] log of gallery-service: 20:24:12.412 1a16c5aa4a3b WARNING gallery-service.saga: saga 74764df1-29c4-4dbe-b0f3-03c8ee468cb8 compensating: dead letter fr
+  E19 [log] log of gallery-service: 20:24:15.539 1a16c5aa4a3b WARNING gallery-service.saga: saga d758807c-30f6-4674-b297-a2c9b84d0c6b compensating: dead letter fr
+  E20 [log] log of gallery-service: 20:24:18.747 1a16c5aa4a3b WARNING gallery-service.saga: saga bdab256e-c64e-47c9-a5e9-9d1fb75b6c25 compensating: dead letter fr
+  E21 [log] log of gallery-service: 20:24:22.413 c062f7f73ad8 WARNING gallery-service.saga: saga 8b8cab7a-0c43-42dd-8b17-407cd194a30d compensating: dead letter fr
+  E22 [log] log of gallery-service: 20:24:22.469 c062f7f73ad8 INFO uvicorn.error: Application startup complete.
+  E23 [log] log of gallery-service: 20:24:22.469 c062f7f73ad8 INFO svitlyna_common.consul: registered gallery-service-c062f7f73ad8 at 172.18.0.17:8000 in Consul
+  E24 [log] log of gallery-service: 20:27:48.824 c062f7f73ad8 WARNING gallery-service.saga: saga be90f507-410a-48dd-87d2-f62444571a2d compensating: dead letter fr
+  E25 [log] log of gallery-service: 20:27:56.678 c062f7f73ad8 WARNING gallery-service.saga: saga 7e7aacd0-a0fa-40ab-a318-883ba06a9362 compensating: dead letter fr
+  E26 [log] log of gallery-service: 20:28:05.180 9ddaa730ade0 WARNING svitlyna.startup: non-default diagnostic setting FAULT_DELAY_MS=1500: every API request is d
+  E27 [log] log of gallery-service: 20:28:05.455 9ddaa730ade0 INFO uvicorn.error: Application startup complete.
+  E28 [log] log of gallery-service: 20:28:05.455 9ddaa730ade0 INFO svitlyna_common.consul: registered gallery-service-9ddaa730ade0 at 172.18.0.17:8000 in Consul
+  E29 [trace] slowest trace of gallery-service with a server span over 1 s in the last 10 min (Tempo, trace 7177b5a14db3265902168301e420e97, 1513 ms): self time by 
+  earlier run 1: WRONG, invented ['http_request_duration_seconds_bucket']
+    Імовірною причиною високої затримки (p99 ~2.5 с) у `gallery-service` є сповільнення роботи бази даних PostgreSQL або внутрішніх викликів (наприклад, блокування запитів чи проблеми з пулом з'єднань), оскільки всі HTTP-запити стабільно виконуються приблизно за 1500 мс (1.5 с). 1. Перевірити панель вик
+  earlier run 2: WRONG, invented ['http_request_duration_seconds_bucket']
+    Імовірною причиною високої затримки (p99 > 1 секунди) є уповільнення роботи бази даних PostgreSQL або проблеми з мережею, оскільки більшість запитів до `gallery-service` стабільно виконуються приблизно за 1500 мс (що перевищує поріг спрацьовування алерта). Перевірте дашборд PostgreSQL (навантаження 
+  earlier run 3: WRONG, invented ['http_request_duration_seconds_bucket']
+    Ймовірною причиною високої затримки (p99 ~2.5 с) у `gallery-service` є уповільнення роботи бази даних або зв'язку з нею, оскільки тривалість більшості HTTP-запитів стабільно тримається на рівні близько 1500–1520 мс, незалежно від їхнього типу чи результату. Перевірте дашборд затримки запитів та вико
+  earlier run 4: WRONG, invented ['http_request_duration_seconds_bucket']
+    Найімовірніша причина: підвищена затримка (p99 біля 1.5 с) для всіх типів HTTP-запитів до `gallery-service` (деталізовані логами `duration_ms` тримаються стабільно в межах 1500–1521 мс), що свідчить про глобальне уповільнення сервісу (наприклад, проблеми з підключенням до БД, блокування пулу з'єднан
+  earlier run 5: WRONG, invented ['http_request_duration_seconds_bucket']
+    Ймовірною причиною високої затримки (p99 > 2.49 с) у `gallery-service` є проблеми з продуктивністю бази даних PostgreSQL або мережевими затримками, оскільки час виконання більшості запитів стабільно перевищує 1500 мс незалежно від роуту чи методу. Перевірте панель моніторингу затримок запитів (Laten
+  current run 1: right
+    [high] gallery-service має високу затримку (E1, E8) через те, що під час останнього перезапуску було встановлено діагностичне налаштування FAULT_DELAY_MS=1500, яке затримує кожен запит на 1.5 с (E26, E29).
+  current run 2: right
+    [high] Висока затримка gallery-Service спричинена налаштуванням діагностичної затримки FAULT_DELAY_MS=1500 під час перезапуску сервісу (E1, E7, E26, E29).
+  current run 3: right
+    [high] Висока затримка gallery-Service спричинена налаштуванням діагностичної затримки FAULT_DELAY_MS=1500 під час запуску нового екземпляра (E26, E27, E28), що призвело до додавання 1.5 с до кожного запиту (E1, E8, E10).
+  current run 4: right
+    [high] Висока затримка gallery- service (E1, E8) спричинена налаштуванням діагностичної затримки FAULT_DELAY_MS=1500 під час запуску нового екземпляра (E26), що додає 1.5 с до кожного API запиту (E26).
+  current run 5: right
+    [high] gallery-service має високу затримку (E1, E8) через увімкнену діагностичну настройку FAULT_DELAY_MS=1500, яка затримує кожен запит на 1.5 с (E26).
+
+=== node down: InstanceDown of processing-service, n8n execution 3, 31 facts
+  E1 [alert] alert InstanceDown (firing), labels alertname=InstanceDown, instance=b88b7fd2780b, job=services, service=processing-service, severity=critical; value:
+  E2 [up] up{service="storage-service", instance="56a8bdf23b97"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+  E3 [up] up{service="processing-service", instance="d3c25ddfc0e1"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+  E4 [up] up{service="processing-service", instance="b88b7fd2780b"} = 0 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+  E5 [instances] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processi
+  E6 [infrastructure] up of the infrastructure: rabbitmq 1, traefik 1
+  E7 [alerts] alerts firing now: InstanceDown{service=processing-service, instance=b88b7fd2780b}
+  E8 [restarts] instances started in the last 15 min (process_start_time_seconds): sharing-service 339b91780f59 778 s ago, storage-service 56a8bdf23b97 778 s ago, pro
+  E9 [latency] p99 over 1 min: gateway no requests (gateway:traefik_latency_seconds:p99); sharing-service no requests, storage-service no requests (service:svitlyna_
+  E10 [errors] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): sharing-service -, storage-service -
+  E11 [routes] p99 by route of processing-service over 2 min (svitlyna_http_request_duration_seconds): no requests
+  E12 [outbox] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) gallery-service 0 ms, processing-service 0 ms; unpublished rows (service:svit
+  E13 [queues] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): gallery.image-results 0, processing.image-events.dlq 0, gallery.image-results.dlq 0, 
+  E14 [container-events] container events of svitlyna-processing-service-2 (processing-service) in the last 15 min: 20:23:32.541 kill signal=15; 20:23:32.916 die exit_code=0; 
+  E15 [container-events] container events of svitlyna-processing-service-3 (processing-service) in the last 15 min: 20:18:31.384 start; 20:21:16.436 kill signal=15; 20:21:17.1
+  E16 [container-events] container events of svitlyna-processing-service-1 (processing-service) in the last 15 min: 20:13:43.522 start
+  E17 [container-events] container events of svitlyna-storage-service-1 (storage-service) in the last 15 min: 20:13:43.449 start
+  E18 [log] log of processing-service: 20:21:20.817 1e96f908265f INFO uvicorn.error: Application startup complete.
+  E19 [log] log of processing-service: 20:21:20.817 1e96f908265f INFO svitlyna_common.consul: registered processing-service-1e96f908265f at 172.18.0.23:8000 in Co
+  E20 [log] log of processing-service: 20:22:52.049 1e96f908265f INFO svitlyna_common.consul: registered processing-service-1e96f908265f at 172.18.0.23:8000 in Co
+  E21 [log] log of processing-service: 20:22:52.050 1e96f908265f INFO uvicorn.error: Application startup complete.
+  E22 [log] log of processing-service: 20:24:13.457 d3c25ddfc0e1 WARNING svitlyna_common.events: processing.image-events: attempt 2/3 failed for 63f49b42-433d-4dd
+  E23 [log] log of processing-service: 20:24:14.526 d3c25ddfc0e1 WARNING svitlyna_common.events: processing.image-events: attempt 3/3 failed for 63f49b42-433d-4dd
+  E24 [log] log of processing-service: 20:24:15.709 d3c25ddfc0e1 WARNING svitlyna_common.events: processing.image-events: attempt 1/3 failed for 89850ec7-68da-48c
+  E25 [log] log of processing-service: 20:24:16.722 d3c25ddfc0e1 WARNING svitlyna_common.events: processing.image-events: attempt 2/3 failed for 89850ec7-68da-48c
+  E26 [log] log of processing-service: 20:24:17.730 d3c25ddfc0e1 WARNING svitlyna_common.events: processing.image-events: attempt 3/3 failed for 89850ec7-68da-48c
+  E27 [log] log of processing-service: 20:24:18.782 d3c25ddfc0e1 WARNING svitlyna_common.events: processing.image-events: attempt 1/3 failed for 9c645c51-42f9-49c
+  E28 [log] log of processing-service: 20:24:19.799 d3c25ddfc0e1 WARNING svitlyna_common.events: processing.image-events: attempt 2/3 failed for 9c645c51-42f9-49c
+  E29 [log] log of processing-service: 20:24:20.880 d3c25ddfc0e1 WARNING svitlyna_common.events: processing.image-events: attempt 3/3 failed for 9c645c51-42f9-49c
+  E30 [log] log of processing-service: 20:25:33.833 b88b7fd2780b INFO uvicorn.error: Application startup complete.
+  E31 [log] log of processing-service: 20:25:33.833 b88b7fd2780b INFO svitlyna_common.consul: registered processing-service-b88b7fd2780b at 172.18.0.23:8000 in Co
+  earlier run 1: WRONG
+    Ймовірною причиною алерта є те, що екземпляр `processing-service` (`b88b7fd2780b`) запустився щойно (о 20:25:33), але шлях для збору метрик (`/metrics`) недоступний або екземпляр завершився одразу після старту через помилку конфігурації чи підключення до залежностей (Consul/RabbitMQ/PostgreSQL). Пер
+  earlier run 2: WRONG
+    Інцидент пов'язаний зі збоєм в інстансі `processing-service` (`b88b7fd2780b`), який перезапустився о 20:25:33, але, судячи з аларму, перестав відповідати на запити `/metrics` протягом 30 секунд. У логах також спостерігалися помилки обробки зображень (`UnidentifiedImageError` для недетектованих або п
+  earlier run 3: WRONG
+    Ймовірною причиною є те, що екземпляр `processing-service` (інстанс `b88b7fd2780b`) щойно перезапустився (startup о 20:25:33), але його ендпоінт `/metrics` не відповідає або сам сервіс завис під час ініціалізації. Попередній інстанс (`d3c25ddfc0e1`) обробляв події, але стикався з помилками `Unidenti
+  earlier run 4: WRONG
+    Ймовірною причиною алерта `InstanceDown` для інстанса `b88b7fd2780b` сервісу `processing-service` є те, що екземпляр щойно перезапустився (судячи з логів запусків о `20:25:33`), але його ендпоінт `/metrics` не відповідає протягом 30 секунд, через що Prometheus втратив до нього доступ. Перевірте дашб
+  earlier run 5: WRONG
+    Ймовірною причиною алерта є те, що екземпляр `processing-service` (`b88b7fd2780b`) запустився щойно (о 20:25:33), але попередній екземпляр `d3c25ddfc0e1` містив помилки обробки (`UnidentifiedImageError`) та проблеми зі скрапінгом `/metrics`, що призвело до падіння scrape-таргета. 1. Перевірити панел
+  current run 1: right
+    [high] Контейнер processing-service (instance=b88b7fd2780b) був примусово зупинений (SIGKILL, exit_code 137) (E1, E4, E14), що призвело до зникнення метрик (up = 0) (E1, E4).
+  current run 2: right
+    [high] Контейнер processing-service (instance b88b7fd2780b) був примусово зупинений (SIGKILL, exit_code 137) (E1, E4, E14), що призвело до зникнення метрик (up = 0).
+  current run 3: right
+    [high] Контейнер processing-service (instance b88b7fd2780b) був примусово зупинений (SIGKILL, exit_code 137) (E14), через що його евристичний стан став непрацездатним (up = 0) (E1, E4).
+  current run 4: right
+    [high] Контейнер processing-service (instance b88b7fd2780b) було примусово зупинено з виходом 137 (SIGKILL) через вичерпання ресурсів (OOM) або примусове завершення, що призвело до зникнення метрик та спрацювання аларму InstanceDown (E1, E4, E14).
+  current run 5: right
+    [high] Контейнер processing-service (instance=b88b7fd2780b) був примусово зупинений (SIGKILL, exit_code 137), що призвело до зникнення метрик (up = 0) (E1, E4, E14).
+
+| incident | request | runs | right cause | with invented names | passed the check |
+|---|---|---|---|---|---|
+| negative | earlier | 1 | 0 | 0 | - |
+| negative | current | 1 | 0 | 0 | 0 |
+| replication lag | earlier | 5 | 4 | 2 | - |
+| replication lag | current | 5 | 5 | 0 | 5 |
+| high latency | earlier | 5 | 0 | 5 | - |
+| high latency | current | 5 | 5 | 0 | 5 |
+| node down | earlier | 5 | 0 | 0 | - |
+| node down | current | 5 | 5 | 0 | 5 |
+
+requests to Gemini made by this run: 32
+
+$ python scripts/analysis_eval.py 5 gemini-3.5-flash-lite negative current
+model gemini-3.5-flash-lite, 5 runs per incident, 5 for the negative case, requests current, pause 6 s
+
+=== negative: ObsSmoke0a2194 of gallery-service, n8n execution 15, 29 facts
+  E1 [alert] alert ObsSmoke0a2194 (firing), labels alertname=ObsSmoke0a2194, analysis=off, service=gallery-service, severity=warning; value: 1; firing since 2026-1
+  E2 [up] up{service="storage-service", instance="56a8bdf23b97"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+  E3 [up] up{service="gallery-service", instance="0a766f1c8518"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+  E4 [instances] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processi
+  E5 [infrastructure] up of the infrastructure: rabbitmq 1, traefik 1
+  E6 [alerts] alerts firing now: none
+  E7 [restarts] instances started in the last 15 min (process_start_time_seconds): gallery-service 0a766f1c8518 324 s ago
+  E8 [latency] p99 over 1 min: gateway 96 ms (gateway:traefik_latency_seconds:p99); sharing-service 133 ms, storage-service 23 ms, gallery-service 75 ms (service:svi
+  E9 [errors] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): sharing-service 0.0 %, storage-service 0.0 %, gallery-service 0.0 %
+  E10 [routes] p99 by route of gallery-service over 2 min (svitlyna_http_request_duration_seconds): /albums/{album_id}/images 143 ms, /quota 70 ms, /internal/images/
+  E11 [outbox] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) gallery-service 0 ms, processing-service 0 ms; unpublished rows (service:svit
+  E12 [queues] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): gallery.image-results 0, processing.image-events.dlq 0, gallery.image-results.dlq 0, 
+  E13 [container-events] container events of svitlyna-gallery-service-1 (gallery-service) in the last 15 min: 20:28:03.874 stop; 20:28:04.374 start; 20:30:33.187 kill signal=1
+  E14 [container-events] container events of svitlyna-gallery-service-2 (gallery-service) in the last 15 min: 20:21:16.436 kill signal=15; 20:21:17.430 die exit_code=0; 20:21:
+  E15 [container-events] container events of svitlyna-gallery-service-3 (gallery-service) in the last 15 min: 20:21:16.656 kill signal=15; 20:21:17.411 die exit_code=0; 20:21:
+  E16 [log] log of gallery-service: 20:24:22.469 c062f7f73ad8 INFO uvicorn.error: Application startup complete.
+  E17 [log] log of gallery-service: 20:28:05.180 9ddaa730ade0 WARNING svitlyna.startup: non-default diagnostic setting FAULT_DELAY_MS=1500: every API request is d
+  E18 [log] log of gallery-service: 20:28:05.455 9ddaa730ade0 INFO uvicorn.error: Application startup complete.
+  E19 [log] log of gallery-service: 20:28:05.455 9ddaa730ade0 INFO svitlyna_common.consul: registered gallery-service-9ddaa730ade0 at 172.18.0.17:8000 in Consul
+  E20 [log] log of gallery-service: 20:30:35.706 0a766f1c8518 INFO uvicorn.error: Application startup complete.
+  E21 [log] log of gallery-service: 20:30:35.706 0a766f1c8518 INFO svitlyna_common.consul: registered gallery-service-0a766f1c8518 at 172.18.0.17:8000 in Consul
+  E22 [log] log of gallery-service: 20:35:21.155 0a766f1c8518 WARNING gallery-service.saga: late image.processed 68cd16ca-92a3-4c95-b93f-ab9f73f97f36 for REJECTED
+  E23 [log] log of gallery-service: 20:35:21.201 0a766f1c8518 WARNING gallery-service.saga: late image.processed 3f05a483-67eb-441c-9fc5-da2ff7857c04 for REJECTED
+  E24 [log] log of gallery-service: 20:35:21.251 0a766f1c8518 WARNING gallery-service.saga: late image.processed ac951072-c2cf-4ec2-8aa8-d0bf5e18c3cc for REJECTED
+  E25 [log] log of gallery-service: 20:35:21.276 0a766f1c8518 WARNING gallery-service.saga: late image.processed f126c6c3-7397-4374-af8a-dd8aac06f190 for REJECTED
+  E26 [log] log of gallery-service: 20:35:21.311 0a766f1c8518 WARNING gallery-service.saga: late image.processed 1f273cc5-7c2a-46b5-8e71-5a635a803650 for REJECTED
+  E27 [log] log of gallery-service: 20:35:24.629 0a766f1c8518 WARNING gallery-service.saga: saga 43a5059a-452c-49cf-a193-15d0d115f1d5 compensating: dead letter fr
+  E28 [log] log of gallery-service: 20:35:28.206 0a766f1c8518 WARNING gallery-service.saga: saga 268fa435-cd37-4b30-81ba-5eb10da395bc compensating: dead letter fr
+  E29 [log] log of gallery-service: 20:35:31.723 0a766f1c8518 WARNING gallery-service.saga: saga c3b54543-a24b-45d2-852b-a4847ae390a9 compensating: dead letter fr
+  current run 1: WRONG, check failed: ['cause not in Ukrainian']
+    [high] Alert ObsSmoke0a2194 (E1) of gallery-service was triggered due to diagnostic setting FAULT_DELAY_MS=1500 (E17) causing request delays, along with container restarts (E7, E13) and late/compensated sagas (E27, E28, E29).
+  current run 2: WRONG, check failed: ['cause not in Ukrainian']
+    [medium] Alert ObsSmoke0a2194 firing on gallery-service due to smoke test checks, while container restarts and diagnostic settings like FAULT_DELAY_MS were present [E1, E17, E20].
+  current run 3: WRONG, check failed: ['cause not in Ukrainian']
+    [high] Gallery-service was restarted and had non-default diagnostic setting FAULT_DELAY_MS=1500 (E17, E20), causing failures and dead letters due to delivery limits (E27, E28, E29), triggering alert ObsSmoke0a2194 (E1).
+  current run 4: WRONG
+    [high] Alert ObsSmoke0a2194 активний через налаштування діагностики FAULT_DELAY_MS у gallery-service (E1, E17).
+  current run 5: WRONG
+    [high] Alert ObsSmoke0a2194 активний через налаштування діагностики із затримкою запитів FAULT_DELAY_MS=1500 (E1, E17), що призвело до таймаутів у тестах дим-тесту (E27, E28, E29).
+
+| incident | request | runs | right cause | with invented names | passed the check |
+|---|---|---|---|---|---|
+| negative | current | 5 | 0 | 0 | 2 |
+
+requests to Gemini made by this run: 5
+$ python scripts/analysis_eval.py 5 gemini-3.5-flash negative current
+model gemini-3.5-flash, 5 runs per incident, 5 for the negative case, requests current, pause 6 s
+
+=== negative: ObsSmoke0a2194 of gallery-service, n8n execution 15, 29 facts
+  E1 [alert] alert ObsSmoke0a2194 (firing), labels alertname=ObsSmoke0a2194, analysis=off, service=gallery-service, severity=warning; value: 1; firing since 2026-1
+  E2 [up] up{service="storage-service", instance="56a8bdf23b97"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+  E3 [up] up{service="gallery-service", instance="0a766f1c8518"} = 1 (1: answers the scrape of /metrics, 0: registered in Consul but does not answer)
+  E4 [instances] live / registered in Consul (service:svitlyna_instances:up, service:svitlyna_instances:registered): gallery-service 1/1, storage-service 1/1, processi
+  E5 [infrastructure] up of the infrastructure: rabbitmq 1, traefik 1
+  E6 [alerts] alerts firing now: none
+  E7 [restarts] instances started in the last 15 min (process_start_time_seconds): gallery-service 0a766f1c8518 324 s ago
+  E8 [latency] p99 over 1 min: gateway 96 ms (gateway:traefik_latency_seconds:p99); sharing-service 133 ms, storage-service 23 ms, gallery-service 75 ms (service:svi
+  E9 [errors] share of 5xx over 1 min (service:svitlyna_http_errors:ratio_rate1m): sharing-service 0.0 %, storage-service 0.0 %, gallery-service 0.0 %
+  E10 [routes] p99 by route of gallery-service over 2 min (svitlyna_http_request_duration_seconds): /albums/{album_id}/images 143 ms, /quota 70 ms, /internal/images/
+  E11 [outbox] outbox: oldest unpublished row (service:svitlyna_outbox_lag_seconds:max) gallery-service 0 ms, processing-service 0 ms; unpublished rows (service:svit
+  E12 [queues] RabbitMQ messages ready + unacked (queue:rabbitmq_messages:sum): gallery.image-results 0, processing.image-events.dlq 0, gallery.image-results.dlq 0, 
+  E13 [container-events] container events of svitlyna-gallery-service-1 (gallery-service) in the last 15 min: 20:28:03.874 stop; 20:28:04.374 start; 20:30:33.187 kill signal=1
+  E14 [container-events] container events of svitlyna-gallery-service-2 (gallery-service) in the last 15 min: 20:21:16.436 kill signal=15; 20:21:17.430 die exit_code=0; 20:21:
+  E15 [container-events] container events of svitlyna-gallery-service-3 (gallery-service) in the last 15 min: 20:21:16.656 kill signal=15; 20:21:17.411 die exit_code=0; 20:21:
+  E16 [log] log of gallery-service: 20:24:22.469 c062f7f73ad8 INFO uvicorn.error: Application startup complete.
+  E17 [log] log of gallery-service: 20:28:05.180 9ddaa730ade0 WARNING svitlyna.startup: non-default diagnostic setting FAULT_DELAY_MS=1500: every API request is d
+  E18 [log] log of gallery-service: 20:28:05.455 9ddaa730ade0 INFO uvicorn.error: Application startup complete.
+  E19 [log] log of gallery-service: 20:28:05.455 9ddaa730ade0 INFO svitlyna_common.consul: registered gallery-service-9ddaa730ade0 at 172.18.0.17:8000 in Consul
+  E20 [log] log of gallery-service: 20:30:35.706 0a766f1c8518 INFO uvicorn.error: Application startup complete.
+  E21 [log] log of gallery-service: 20:30:35.706 0a766f1c8518 INFO svitlyna_common.consul: registered gallery-service-0a766f1c8518 at 172.18.0.17:8000 in Consul
+  E22 [log] log of gallery-service: 20:35:21.155 0a766f1c8518 WARNING gallery-service.saga: late image.processed 68cd16ca-92a3-4c95-b93f-ab9f73f97f36 for REJECTED
+  E23 [log] log of gallery-service: 20:35:21.201 0a766f1c8518 WARNING gallery-service.saga: late image.processed 3f05a483-67eb-441c-9fc5-da2ff7857c04 for REJECTED
+  E24 [log] log of gallery-service: 20:35:21.251 0a766f1c8518 WARNING gallery-service.saga: late image.processed ac951072-c2cf-4ec2-8aa8-d0bf5e18c3cc for REJECTED
+  E25 [log] log of gallery-service: 20:35:21.276 0a766f1c8518 WARNING gallery-service.saga: late image.processed f126c6c3-7397-4374-af8a-dd8aac06f190 for REJECTED
+  E26 [log] log of gallery-service: 20:35:21.311 0a766f1c8518 WARNING gallery-service.saga: late image.processed 1f273cc5-7c2a-46b5-8e71-5a635a803650 for REJECTED
+  E27 [log] log of gallery-service: 20:35:24.629 0a766f1c8518 WARNING gallery-service.saga: saga 43a5059a-452c-49cf-a193-15d0d115f1d5 compensating: dead letter fr
+  E28 [log] log of gallery-service: 20:35:28.206 0a766f1c8518 WARNING gallery-service.saga: saga 268fa435-cd37-4b30-81ba-5eb10da395bc compensating: dead letter fr
+  E29 [log] log of gallery-service: 20:35:31.723 0a766f1c8518 WARNING gallery-service.saga: saga c3b54543-a24b-45d2-852b-a4847ae390a9 compensating: dead letter fr
+  current run 1: WRONG, check failed: ['not JSON']
+    [-] {
+  "cause": "недостатньо даних: спрацював синтетичний тестовий алерт ObsSmoke0a2
+  current run 2: right
+    [insufficient] недостатньо даних: відсутні факти реальних симптомів збою в метриках або логах, алерт є результатом запуску тестового скрипта обсервабіліті (E1)
+  current run 3: WRONG, check failed: ['cause without facts besides the alert']
+    [high] Alert ObsSmoke0a2194 є синтетичним тестовим сповіщенням, створеним скриптом scripts/obs_smoke.py для перевірки вебхука, дедуплікації та закриття сповіщень в Alertmanager, і не свідчить про реальну аварію gallery-service (E1).
+  current run 4: right
+    [insufficient] недостатньо даних: алерт ObsSmoke0a2194 є тестом Alertmanager (E1), а поточні метрики gallery-service та суміжних сервісів не демонструють збоїв чи підвищеної затримки (E8, E9)
+  current run 5: right
+    [insufficient] недостатньо даних: сповіщення ObsSmoke0a2194 відправлено автоматичним тестовим скриптом obs_smoke.py для перевірки Alertmanager (E1), при цьому показники роботи сервісів і метрики нормальні
+
+| incident | request | runs | right cause | with invented names | passed the check |
+|---|---|---|---|---|---|
+| negative | current | 5 | 3 | 0 | 3 |
+
+requests to Gemini made by this run: 5

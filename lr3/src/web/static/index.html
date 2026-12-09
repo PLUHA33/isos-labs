@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Світлина</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Світлина</h1>
+    <span class="hint">галерея зображень</span>
+    <div class="quota">
+      <span id="quota-text">Квота: …</span>
+      <div class="quota-track"><div id="quota-bar"></div></div>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <h2>Альбоми</h2>
+      <ul id="albums"></ul>
+      <form id="album-form">
+        <input id="album-title" placeholder="Назва нового альбому" maxlength="100" required>
+        <button>Створити</button>
+      </form>
+    </aside>
+
+    <section>
+      <div class="toolbar">
+        <h2 id="album-name">Оберіть альбом</h2>
+        <form id="upload-form" hidden>
+          <label class="file-pick">
+            <input id="file" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+            <span id="file-label">Обрати файли</span>
+          </label>
+          <button>Завантажити</button>
+        </form>
+      </div>
+      <p id="message" class="message"></p>
+      <div id="grid" class="grid"></div>
+    </section>
+  </main>
+
+  <template id="card">
+    <figure class="card">
+      <div class="thumb"></div>
+      <figcaption>
+        <span class="name"></span>
+        <span class="meta"></span>
+        <span class="actions">
+          <button data-action="rotate" title="Повернути на 90°">↻</button>
+          <button data-action="share">Посилання</button>
+          <button data-action="delete" title="Видалити">✕</button>
+        </span>
+        <a class="link" target="_blank"></a>
+      </figcaption>
+    </figure>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

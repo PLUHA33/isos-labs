@@ -1,0 +1,30 @@
+# The single run of ai_smoke.py with the ai profile (2026-12-07, 20:33 UTC):
+#   uv run --project assistant python scripts/ai_smoke.py
+# Only the last 25 lines of its output were kept (the run was not repeated to stay within
+# one run of Gemini requests); its requests are in 17-llm-usage.txt (component ai-smoke,
+# a2a-producer, a2a-consumer: 9 generate_content and 9 count_tokens).
+[OK] token guardrail accounting: 4 steps, 9139 tokens of 40000
+
+=== 2. MCP server
+[OK] MCP tools: 13 tools, protocol 2026-07-28
+[OK] MCP resource svitlyna://quota
+[OK] MCP prompts: share_image, explain_rejected, fill_album
+[OK] MCP argument validation
+[OK] MCP destructive tool disabled
+
+=== 3. A2A
+
+20:33:19.295 client -> consumer: Завантаж зразок sunset.jpg в альбом “A2A демо” і скажи, чим закінчилась обробка.
+20:33:19.391 task 52fc946e TASK_STATE_SUBMITTED
+20:33:19.393 task 52fc946e TASK_STATE_WORKING: consumer: deciding what to do
+20:33:20.094 task 52fc946e TASK_STATE_WORKING: consumer: delegating to the producer agent: Завантаж зразок sunset.jpg в альбом “A2A демо”
+20:33:23.941 task 52fc946e TASK_STATE_WORKING: consumer: producer task TASK_STATE_COMPLETED, image fc677434-1a49-46d1-a6fd-23ebd41fb30b
+20:33:24.694 task 52fc946e TASK_STATE_WORKING: consumer: waiting for the result of fc677434-1a49-46d1-a6fd-23ebd41fb30b in a2a-consumer.results
+20:33:27.836 artifact 'result':
+  text: Обробка зображення sunset.jpg (ідентифікатор `fc677434-1a49-46d1-a6fd-23ebd41fb30b`) успішно завершилася з результатом «processed». Розмір зображення становить 1280x853 пікселів, а обробку виконано інстансом `b9bf9aacd77a`.
+  data: {"producer": {"album_id": "154165e8-a0b6-4b40-9a19-870299c593aa", "event": "image.uploaded", "skill": "publish_image_uploaded", "llm_steps": 2, "status": "PENDING", "image_id": "fc677434-1a49-46d1-a6fd-23ebd41fb30b", "reply": "Зразок sunset.jpg успішно завантажено в альбом «A2A демо».", "llm_tokens": 1469, "file_name": "sunset.jpg", "producer_task_id": "cf6546b5-afcb-4baf-8d81-c0ebcaa5678c", "state": "TASK_STATE_COMPLETED"}, "result": {"outcome": "processed", "event_id": "c6f0aa8a-4021-4e46-b9fc-a962a1de1990", "image_id": "fc677434-1a49-46d1-a6fd-23ebd41fb30b", "rotation": 0, "width": 1280, "event_type": "image.processed", "received_at": "20:33:20", "processed_by": "b9bf9aacd77a", "height": 853}, "llm_tokens": 3323, "llm_steps": 3}
+20:33:27.836 task 52fc946e TASK_STATE_COMPLETED: Обробка зображення sunset.jpg (ідентифікатор `fc677434-1a49-46d1-a6fd-23ebd41fb30b`) успішно завершилася з результатом «processed». Розмір зображення становить 1280x853 пікселів, а обробку виконано інстансом `b9bf9aacd77a`.
+[OK] A2A task completed: TASK_STATE_COMPLETED, outcome processed, processed by b9bf9aacd77a
+[OK] A2A producer skill
+
+AI SMOKE OK: 10/10 checks in 19.5s

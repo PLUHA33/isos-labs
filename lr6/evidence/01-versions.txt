@@ -1,0 +1,72 @@
+$ docker version --format 'docker client {{.Client.Version}}, server {{.Server.Version}}'
+docker client 29.5.2, server 29.5.2
+$ docker compose config --images | sort
+docker:29.10.1-cli
+gitea/gitea:28.4.0
+grafana/alloy:v1.22.0
+grafana/grafana:13.2.7
+hashicorp/consul:1.21
+n8nio/n8n:2.50.8
+pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+postgres:17-alpine
+prom/alertmanager:v0.35.1
+prom/prometheus:v3.16.0
+quay.io/keycloak/keycloak:26.8.2
+rabbitmq:4.1-management-alpine
+svitlyna-gallery-service
+svitlyna-loki
+svitlyna-processing-service
+svitlyna-sharing-service
+svitlyna-storage-service
+svitlyna-tempo
+svitlyna-web
+tecnativa/docker-socket-proxy:v0.5.0
+traefik:v3.8.1
+$ docker compose exec -T traefik traefik version
+Version:      3.8.1
+Codename:     salers
+Go version:   go1.27.4
+Built:        2026-12-07T07:38:26Z
+OS/Arch:      linux/amd64
+$ docker compose exec -T prometheus prometheus --version | head -1
+prometheus, version 3.16.0 (branch: HEAD, revision: e2e28adeee2c5883d000fc82aca6008cfbf7e96d)
+$ docker compose exec -T alertmanager alertmanager --version | head -1
+alertmanager, version 0.35.1 (branch: HEAD, revision: cc2a702d3833dcdb115465827b2820cdef8a0a38)
+$ curl -s http://localhost:3000/api/health
+{
+  "database": "ok",
+  "version": "13.2.7",
+  "commit": "ab83f1feec483703628b89fe5e7101946439f9f9"
+}
+$ docker compose exec -T loki /busybox wget -qO- http://127.0.0.1:3100/loki/api/v1/status/buildinfo
+{"version":"3.7.11","revision":"56f8c86a","branch":"release-3.7.x","buildUser":"root@buildkitsandbox","buildDate":"2026-11-27T13:38:50Z","goVersion":""}
+
+$ docker compose exec -T tempo /busybox wget -qO- http://127.0.0.1:3200/api/status/buildinfo
+{"version":"v3.1.1","revision":"9db7df79d","branch":"HEAD","buildUser":"","buildDate":"","goVersion":"go1.27.3"}
+
+$ docker compose exec -T alloy alloy --version | head -1
+alloy, version v1.22.0 (branch: HEAD, revision: 3e1d273)
+$ docker compose exec -T n8n n8n --version
+2.50.8
+$ docker compose exec -T gitea gitea --version
+gitea version 28.4.0 built with go1.27.4 : bindata, timetzdata, 
+$ docker compose exec -T rabbitmq rabbitmq-diagnostics -q server_version
+4.1.8
+$ docker compose exec -T gallery-service python -c "import importlib.metadata as m; [print(p, m.version(p)) for p in ('opentelemetry-api', 'opentelemetry-sdk', 'opentelemetry-exporter-otlp-proto-http', 'opentelemetry-instrumentation-fastapi', 'opentelemetry-instrumentation-httpx', 'opentelemetry-instrumentation-asyncpg', 'prometheus-client', 'fastapi', 'uvicorn', 'aio-pika', 'sqlalchemy', 'asyncpg')]"
+opentelemetry-api 1.46.1
+opentelemetry-sdk 1.46.1
+opentelemetry-exporter-otlp-proto-http 1.46.1
+opentelemetry-instrumentation-fastapi 0.67b1
+opentelemetry-instrumentation-httpx 0.67b1
+opentelemetry-instrumentation-asyncpg 0.67b1
+prometheus-client 0.26.0
+fastapi 0.165.0
+uvicorn 0.55.0
+aio-pika 10.2.3
+sqlalchemy 2.1.9
+asyncpg 0.32.0
+$ uv run --with playwright python -c "import importlib.metadata as m; from playwright.sync_api import sync_playwright; p = sync_playwright().start(); b = p.chromium.launch(); print('playwright', m.version('playwright'), 'chromium', b.version); b.close(); p.stop()"
+playwright 1.65.2 chromium 159.0.8154.6
+$ python --version; uv --version
+Python 3.12.9
+uv 0.12.0 (b88d7c5c4 2026-07-28 x86_64-pc-windows-msvc)

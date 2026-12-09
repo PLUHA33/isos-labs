@@ -1,0 +1,61 @@
+$ python scripts/incident.py latency
+2026-12-08T21:55:34.548Z  incident latency: start
+2026-12-08T21:55:34.706Z  background load: python scripts/load.py 1800 4 --no-broken
+2026-12-08T21:55:34.713Z  waiting: the load runs: gateway:traefik_requests:rate1m above 50 req/s (up to 150 s)
+2026-12-08T21:56:13.919Z  load runs: 92 req/s on the gateway
+2026-12-08T21:56:13.920Z  FAULT: recreate gallery-service with FAULT_DELAY_MS=1500 (every API request +1.5 s)
+2026-12-08T21:56:13.920Z  $ docker compose up -d --no-deps --no-build --wait gallery-service
+                          Container svitlyna-gallery-service-1 Recreate
+                          Container svitlyna-gallery-service-1 Recreated
+                          Container svitlyna-gallery-service-1 Starting
+                          Container svitlyna-gallery-service-1 Started
+2026-12-08T21:56:20.977Z  waiting: GatewayHighLatency firing (up to 300 s)
+2026-12-08T21:57:11.684Z  Prometheus: GatewayHighLatency service=traefik -> pending (activeAt 2026-12-08T21:57:00.700, value 1.526)
+2026-12-08T21:57:11.684Z  Prometheus: ServiceHighLatency service=gallery-service -> pending (activeAt 2026-12-08T21:57:00.700, value 1.889)
+2026-12-08T21:57:11.684Z  Prometheus: ServiceHighLatency service=sharing-service -> pending (activeAt 2026-12-08T21:57:00.700, value 1.980)
+2026-12-08T21:58:10.876Z  Prometheus: GatewayHighLatency service=traefik -> firing (activeAt 2026-12-08T21:57:00.700, value 2.490)
+2026-12-08T21:58:10.876Z  Prometheus: ServiceHighLatency service=gallery-service -> firing (activeAt 2026-12-08T21:57:00.700, value 2.490)
+2026-12-08T21:58:10.876Z  Prometheus: ServiceHighLatency service=sharing-service -> firing (activeAt 2026-12-08T21:57:00.700, value 2.488)
+2026-12-08T21:58:10.907Z  Alertmanager: ServiceHighLatency service=sharing-service active
+2026-12-08T21:58:10.907Z  Alertmanager: ServiceHighLatency service=gallery-service active
+2026-12-08T21:58:10.907Z  Alertmanager: GatewayHighLatency service=traefik active
+2026-12-08T21:58:10.961Z  waiting: issue for GatewayHighLatency in Gitea (up to 180 s)
+2026-12-08T21:58:23.966Z  n8n: execution 9 success (webhook received 2026-12-08T21:58:20.676Z, finished 2026-12-08T21:58:23.140Z)
+2026-12-08T21:58:23.966Z  n8n: execution 10 success (webhook received 2026-12-08T21:58:20.680Z, finished 2026-12-08T21:58:23.380Z)
+2026-12-08T21:58:23.966Z  n8n: execution 11 success (webhook received 2026-12-08T21:58:20.684Z, finished 2026-12-08T21:58:23.371Z)
+2026-12-08T21:58:24.014Z  Gitea: issue #6 opened at 2026-12-08T21:58:23Z: ServiceHighLatency: sharing-service labels ['alertmanager', 'llm-analysis', 'warning']
+2026-12-08T21:58:24.014Z  Gitea: issue #5 opened at 2026-12-08T21:58:23Z: GatewayHighLatency: traefik labels ['alertmanager', 'llm-analysis', 'warning']
+2026-12-08T21:58:24.014Z  Gitea: issue #4 opened at 2026-12-08T21:58:23Z: ServiceHighLatency: gallery-service labels ['alertmanager', 'llm-analysis', 'warning']
+2026-12-08T21:58:24.054Z  snapshot GET http://localhost:9090/api/v1/alerts
+                          firing   {"alertname": "GatewayHighLatency", "service": "traefik", "severity": "warning"} activeAt=2026-12-08T21:57:00.700150741Z value=2.489925925925926e+00
+                          firing   {"alertname": "ServiceHighLatency", "service": "gallery-service", "severity": "warning"} activeAt=2026-12-08T21:57:00.700150741Z value=2.49e+00
+                          firing   {"alertname": "ServiceHighLatency", "service": "sharing-service", "severity": "warning"} activeAt=2026-12-08T21:57:00.700150741Z value=2.4892857142857143e+00
+2026-12-08T21:58:24.082Z  snapshot GET http://localhost:9093/api/v2/alerts
+                          active   ServiceHighLatency fingerprint=220a6d6a4c666591 startsAt=2026-12-08T21:58:00.700Z receivers=['n8n'] summary='p99 latency of gallery-service is 2.49s'
+                          active   ServiceHighLatency fingerprint=63aa2766c727cedb startsAt=2026-12-08T21:58:00.700Z receivers=['n8n'] summary='p99 latency of sharing-service is 2.488s'
+                          active   GatewayHighLatency fingerprint=76fdcb19732d10d8 startsAt=2026-12-08T21:58:00.700Z receivers=['n8n'] summary='p99 latency on the gateway is 2.49s'
+2026-12-08T21:58:43.227Z  p99 now: gateway 2.490 s, gallery-service 2.490 s
+2026-12-08T21:58:43.227Z  RECOVERY: recreate gallery-service without the delay
+2026-12-08T21:58:43.227Z  $ docker compose up -d --no-deps --no-build --wait gallery-service
+                          Container svitlyna-gallery-service-1 Recreate
+                          Container svitlyna-gallery-service-1 Recreated
+                          Container svitlyna-gallery-service-1 Starting
+                          Container svitlyna-gallery-service-1 Started
+2026-12-08T21:58:51.066Z  waiting: latency alerts resolved and their issues closed (up to 420 s)
+2026-12-08T21:59:31.774Z  Prometheus: ServiceHighLatency service=sharing-service -> inactive (resolved)
+2026-12-08T21:59:31.802Z  Alertmanager: ServiceHighLatency service=sharing-service resolved
+2026-12-08T21:59:42.411Z  Prometheus: ServiceHighLatency service=gallery-service -> inactive (resolved)
+2026-12-08T21:59:42.411Z  Prometheus: GatewayHighLatency service=traefik -> inactive (resolved)
+2026-12-08T21:59:42.440Z  Alertmanager: ServiceHighLatency service=gallery-service resolved
+2026-12-08T21:59:42.440Z  Alertmanager: GatewayHighLatency service=traefik resolved
+2026-12-08T21:59:51.409Z  n8n: execution 12 success (webhook received 2026-12-08T21:59:50.696Z, finished 2026-12-08T21:59:51.082Z)
+2026-12-08T21:59:51.409Z  n8n: execution 13 success (webhook received 2026-12-08T21:59:50.703Z, finished 2026-12-08T21:59:51.009Z)
+2026-12-08T21:59:51.409Z  n8n: execution 14 success (webhook received 2026-12-08T21:59:50.707Z, finished 2026-12-08T21:59:51.124Z)
+2026-12-08T21:59:51.460Z  Gitea: issue #6 has 1 comment(s)
+2026-12-08T21:59:51.460Z  Gitea: issue #6 closed at 2026-12-08T21:59:51Z
+2026-12-08T21:59:51.460Z  Gitea: issue #5 has 1 comment(s)
+2026-12-08T21:59:51.460Z  Gitea: issue #5 closed at 2026-12-08T21:59:50Z
+2026-12-08T21:59:51.460Z  Gitea: issue #4 has 1 comment(s)
+2026-12-08T21:59:51.460Z  Gitea: issue #4 closed at 2026-12-08T21:59:50Z
+2026-12-08T21:59:51.666Z  background load stopped
+2026-12-08T21:59:51.777Z  incident latency: done

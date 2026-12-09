@@ -1,0 +1,22 @@
+$ python scripts/duplicate_demo.py
+READY image d9636023-4e9f-4b09-b2b0-92022fea1c63, thumbnails stored so far: 1
+republish image.uploaded ffe55052-03e7-416c-b3a5-0a9d63aede24: routed True
+republish image.processed ba3af5f8-9bfc-42fc-a19a-1b1b9a7f9f5c: routed True
+thumbnails stored after the duplicate: 1
+inbox rows in processing for this event: 1
+inbox rows in gallery for image.processed: 1
+
+REJECTED image cbd51d5c-b083-43cf-8c04-06d22954635f, quota used 310809 B
+republish dead letter c2f2637e-8182-4163-be9b-f74aa568e98e into the DLQ: routed True
+publish late image.processed 1b5c855b-8117-480a-a0c9-0ff3ddea7424 for the REJECTED image: routed True
+after duplicates: status REJECTED, quota used 310809 B
+saga cbd51d5c-b083-43cf-8c04-06d22954635f: COMPENSATED
+  21:03:39.390 STARTED       [19bfcd0ebd1b] quota reserved 128 B (used 310937), image PENDING, outbox c2f2637e-8182-4163-be9b-f74aa568e98e
+  21:03:42.448 COMPENSATING  [19bfcd0ebd1b] dead letter from processing.image-events, reason delivery_limit; image REJECTED, quota released 128 B (used 310809)
+  21:03:42.459 COMPENSATED   [19bfcd0ebd1b] original cbd51d5c-b083-43cf-8c04-06d22954635f.jpg deleted from storage
+  21:03:43.178 COMPENSATED   [19bfcd0ebd1b] late image.processed 1b5c855b-8117-480a-a0c9-0ff3ddea7424 ignored, image stays REJECTED
+
+2026-11-30 21:03:35,865 INFO [b3fe97b83d2e] processing-service: duplicate image.uploaded ffe55052-03e7-416c-b3a5-0a9d63aede24 skipped (inbox)
+2026-11-30 21:03:35,875 INFO [19bfcd0ebd1b] gallery-service.saga: duplicate image.processed ba3af5f8-9bfc-42fc-a19a-1b1b9a7f9f5c skipped (inbox)
+2026-11-30 21:03:43,167 INFO [19bfcd0ebd1b] gallery-service.saga: duplicate dead letter c2f2637e-8182-4163-be9b-f74aa568e98e skipped (inbox)
+2026-11-30 21:03:43,178 WARNING [19bfcd0ebd1b] gallery-service.saga: late image.processed 1b5c855b-8117-480a-a0c9-0ff3ddea7424 for REJECTED image cbd51d5c-b083-43cf-8c04-06d22954635f ignored

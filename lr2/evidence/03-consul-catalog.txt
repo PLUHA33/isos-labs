@@ -1,0 +1,42 @@
+$ curl -s localhost:8500/v1/catalog/services | python -m json.tool
+{
+    "consul": [],
+    "gallery-service": [
+        "traefik.enable=true",
+        "traefik.http.routers.gallery.rule=PathPrefix(`/api/gallery`)",
+        "traefik.http.routers.gallery.middlewares=gallery-strip",
+        "traefik.http.middlewares.gallery-strip.stripprefix.prefixes=/api/gallery"
+    ],
+    "processing-service": [],
+    "sharing-service": [
+        "traefik.http.routers.sharing.rule=PathPrefix(`/api/sharing`) || PathPrefix(`/s/`)",
+        "traefik.http.routers.sharing.middlewares=sharing-strip",
+        "traefik.http.middlewares.sharing-strip.stripprefix.prefixes=/api/sharing",
+        "traefik.enable=true"
+    ],
+    "storage-service": [
+        "traefik.enable=true",
+        "traefik.http.routers.storage.rule=PathPrefix(`/api/storage/objects`) && Method(`GET`)",
+        "traefik.http.routers.storage.middlewares=storage-strip",
+        "traefik.http.middlewares.storage-strip.stripprefix.prefixes=/api/storage"
+    ],
+    "web": [
+        "traefik.enable=true",
+        "traefik.http.routers.web.rule=PathPrefix(`/`)",
+        "traefik.http.routers.web.priority=1"
+    ]
+}
+
+$ curl -s 'localhost:8500/v1/health/service/gallery-service?passing=true'  (key fields)
+{
+ "ID": "gallery-service-4520ef8a24b3",
+ "Address": "172.18.0.10",
+ "Port": 8000,
+ "Meta": {
+  "hostname": "4520ef8a24b3"
+ },
+ "Checks": [
+  "Serf Health Status: passing / Agent alive and reachable",
+  "Service 'gallery-service' check: passing / HTTP GET http://172.18.0.10:8000/health: 200 OK Output:"
+ ]
+}

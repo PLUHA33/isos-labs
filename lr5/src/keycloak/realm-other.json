@@ -1,0 +1,32 @@
+{
+  "realm": "other",
+  "displayName": "Another realm (negative JWT checks)",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 300,
+  "clients": [
+    {
+      "clientId": "svc-other",
+      "name": "Client of another realm whose token claims gallery-service as audience",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${OTHER_REALM_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "protocolMappers": [
+        {
+          "name": "audience gallery-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {"included.custom.audience": "gallery-service", "access.token.claim": "true",
+                     "id.token.claim": "false"}
+        }
+      ]
+    }
+  ]
+}

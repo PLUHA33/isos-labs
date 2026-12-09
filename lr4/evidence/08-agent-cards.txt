@@ -1,0 +1,129 @@
+$ curl -s http://localhost:9101/.well-known/agent-card.json
+{
+    "name": "Svitlyna producer",
+    "description": "Produces image events of the Svitlyna gallery (image.uploaded, image.updated) through gallery-service and its transactional outbox. Accepts free-text requests.",
+    "supportedInterfaces": [
+        {
+            "url": "http://a2a-producer:9101",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+        }
+    ],
+    "version": "0.1.0",
+    "capabilities": {
+        "streaming": true
+    },
+    "defaultInputModes": [
+        "text/plain"
+    ],
+    "defaultOutputModes": [
+        "text/plain",
+        "application/json"
+    ],
+    "skills": [
+        {
+            "id": "publish_image_uploaded",
+            "name": "Publish image.uploaded",
+            "description": "Uploads a file from the allowed sample directory into an album; the gallery emits image.uploaded. Returns image_id.",
+            "tags": [
+                "svitlyna",
+                "images"
+            ],
+            "examples": [
+                "Завантаж зразок sunset.jpg в альбом Море",
+                "Upload harbor.jpg to album Port"
+            ],
+            "inputModes": [
+                "text/plain"
+            ],
+            "outputModes": [
+                "text/plain",
+                "application/json"
+            ]
+        },
+        {
+            "id": "publish_image_updated",
+            "name": "Publish image.updated",
+            "description": "Requests re-processing (a new thumbnail) of an existing READY image; the gallery emits image.updated. Returns image_id.",
+            "tags": [
+                "svitlyna",
+                "images"
+            ],
+            "examples": [
+                "Перероби мініатюру зображення 6f1c...",
+                "Reprocess image <uuid>"
+            ],
+            "inputModes": [
+                "text/plain"
+            ],
+            "outputModes": [
+                "text/plain",
+                "application/json"
+            ]
+        }
+    ]
+}
+$ curl -s http://localhost:9102/.well-known/agent-card.json
+{
+    "name": "Svitlyna consumer",
+    "description": "Reports how image processing ended. Delegates producing the event to the Svitlyna producer agent over A2A and waits for the result in its own RabbitMQ queue.",
+    "supportedInterfaces": [
+        {
+            "url": "http://localhost:9102",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+        }
+    ],
+    "version": "0.1.0",
+    "capabilities": {
+        "streaming": true
+    },
+    "defaultInputModes": [
+        "text/plain"
+    ],
+    "defaultOutputModes": [
+        "text/plain",
+        "application/json"
+    ],
+    "skills": [
+        {
+            "id": "process_and_report",
+            "name": "Produce an image event and report the processing result",
+            "description": "Asks the producer agent to upload a sample or to re-process an image, then waits for image.processed or a dead letter and reports status, size and processing instance.",
+            "tags": [
+                "svitlyna",
+                "images"
+            ],
+            "examples": [
+                "Завантаж зразок sunset.jpg в альбом Море і скажи, чим закінчилась обробка",
+                "Зроби повторну обробку зображення <uuid>"
+            ],
+            "inputModes": [
+                "text/plain"
+            ],
+            "outputModes": [
+                "text/plain",
+                "application/json"
+            ]
+        },
+        {
+            "id": "image_status",
+            "name": "Image status",
+            "description": "Reports the current state of an image by its id.",
+            "tags": [
+                "svitlyna",
+                "images"
+            ],
+            "examples": [
+                "Який статус зображення <uuid>?"
+            ],
+            "inputModes": [
+                "text/plain"
+            ],
+            "outputModes": [
+                "text/plain",
+                "application/json"
+            ]
+        }
+    ]
+}

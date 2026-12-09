@@ -1,0 +1,50 @@
+$ uv run --project assistant python scripts/versions.py
+google-genai  3.7.0
+mcp           2.3.0
+a2a-sdk       1.4.0
+httpx         0.29.0
+pydantic      2.14.4
+
+model in use (GEMINI_MODEL, default): gemini-3.5-flash-lite, thinking level minimal
+
+models with generateContent:
+  models/gemma-4-26b-a4b-it                     in   262144 out  32768  Gemma 4 26B A4B IT
+  models/gemma-4-31b-it                         in   262144 out  32768  Gemma 4 31B IT
+  models/gemini-2.5-pro                         in  1048576 out  65536  Gemini 2.5 Pro
+  models/gemini-2.5-flash                       in  1048576 out  65536  Gemini 2.5 Flash
+  models/gemini-2.5-flash-lite                  in  1048576 out  65536  Gemini 2.5 Flash-Lite
+  models/gemini-2.5-flash-image                 in    32768 out  32768  Nano Banana
+  models/gemini-3.1-flash-lite                  in  1048576 out  65536  Gemini 3.1 Flash Lite
+  models/gemini-3-pro-image                     in   131072 out  32768  Nano Banana Pro
+  models/gemini-3.1-flash-image                 in    65536 out  65536  Nano Banana 2
+  models/gemini-3.1-flash-lite-image            in    65536 out  65536  Nano Banana 2 Lite
+  models/gemini-nano-banana-2.1                 in    65536 out  65536  Nano Banana 2.1
+  models/gemini-3.5-flash                       in  1048576 out  65536  Gemini 3.5 Flash
+  models/gemini-3.5-flash-lite                  in  1048576 out  65536  Gemini 3.5 Flash Lite
+  models/gemini-omni-flash-preview              in   131072 out  65536  Gemini Omni Flash Preview
+  models/gemini-3.6-flash                       in  1048576 out  65536  Gemini 3.6 Flash
+  models/gemini-3.7-flash                       in  1048576 out  65536  Gemini 3.7 Flash
+  models/gemini-3.8-flash                       in  1048576 out  65536  Gemini 3.8 Flash
+  models/gemini-4-argon                         in  1048576 out  32768  Gemini 4 Argon
+  models/gemini-4-carbon                        in  1048576 out  32768  Gemini 4 Carbon
+  models/gemini-4-hydrogen                      in  1048576 out  65536  Gemini 4 Hydrogen
+  models/gemini-4-neon                          in  1048576 out  65536  Gemini 4 Neon
+  models/antigravity-preview-05-2026            in  1048576 out  65536  Antigravity Agent Preview
+  models/antigravity-preview-09-2026            in  1048576 out  65536  Antigravity Agent Preview
+  models/antigravity-preview-latest             in  1048576 out  65536  Antigravity Agent Preview Latest
+  models/deep-research-max-preview-04-2026      in  1048576 out  65536  Deep Research Max Preview (Apr-21-2026)
+  models/deep-research-preview-04-2026          in  1048576 out  65536  Deep Research Preview (Apr-21-2026)
+$ docker compose exec mcp-server python -c '<versions of mcp / a2a-sdk / google-genai>'
+mcp 2.3.0
+google-genai 3.7.0
+uvicorn 0.56.0
+$ docker compose exec a2a-producer python -c '<versions of mcp / a2a-sdk / google-genai>'
+a2a-sdk 1.4.0
+google-genai 3.7.0
+uvicorn 0.56.0
+$ npx @modelcontextprotocol/inspector@2.18.0 --version
+2.18.0
+$ node --version
+v25.8.2
+$ uv --version
+uv 0.12.0 (b88d7c5c4 2026-07-28 x86_64-pc-windows-msvc)

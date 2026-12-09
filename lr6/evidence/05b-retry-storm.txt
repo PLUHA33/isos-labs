@@ -1,0 +1,58 @@
+# Load with the first mix of scripts/load.py (weights: upload 5, broken_file 0.2), before the
+# 404 fix in processing-service; recorded right after the run above, at 23:55 local time.
+$ python scripts/promql.py lag ...
+Prometheus http://localhost:9090, 2026-12-07T23:54:34+0200
+  service:svitlyna_outbox_lag_seconds:max
+    service=gallery-service                                    0.0 ms
+    service=processing-service                                 0.0 ms
+    service=sharing-service                                    0.0 ms
+    service=storage-service                                    0.0 ms
+  service:svitlyna_outbox_pending_events:max
+    service=gallery-service                                    0.00
+    service=processing-service                                 0.00
+    service=sharing-service                                    0.00
+    service=storage-service                                    0.00
+  queue:rabbitmq_messages:sum
+    queue=gallery.image-results                                0.00
+    queue=gallery.image-results.dlq                            0.00
+    queue=processing.image-events                              1279.00
+    queue=processing.image-events.dlq                          0.00
+    queue=sharing.image-deleted                                0.00
+    queue=sharing.image-deleted.dlq                            0.00
+  service:svitlyna_saga_oldest_open_seconds:max
+    service=gallery-service                                    191652.1 ms
+    service=processing-service                                 0.0 ms
+    service=sharing-service                                    0.0 ms
+    service=storage-service                                    0.0 ms
+  max(svitlyna_sagas_open)
+    value                                                      658.00
+Prometheus http://localhost:9090, 2026-12-07T23:54:34+0200
+  sum by (result) (rate(svitlyna_messages_total{queue="processing.image-events"}[1m]))
+    {"result": "ok"} 0
+    {"result": "failed"} 0.9800588035282118
+  sum by (state) (svitlyna_sagas_finished_total)
+    {"state": "COMPLETED"} 524
+    {"state": "COMPENSATED"} 699
+  sum(svitlyna_message_redeliveries_total)
+    {} 167
+$ docker compose logs --no-log-prefix --tail 4 processing-service
+{"time": "2026-12-07T21:54:31.219+00:00", "level": "WARNING", "service": "processing-service", "instance": "64d76d5e92d4", "logger": "svitlyna_common.events", "message": "processing.image-events: attempt 2/3 failed for 8168282c-fa08-482a-adfc-ecfc05a6b796: HTTPStatusError: Client error '404 Not Found' for url 'http://172.18.0.15:8000/objects/originals/4f26395d-3b94-4c73-923c-5b6bad47e501.png'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404", "trace_id": "d0f074d4b8bd644eabb72ae258341485", "span_id": "c2236126e8bdf950"}
+{"time": "2026-12-07T21:54:32.229+00:00", "level": "WARNING", "service": "processing-service", "instance": "64d76d5e92d4", "logger": "svitlyna_common.events", "message": "processing.image-events: attempt 3/3 failed for 8168282c-fa08-482a-adfc-ecfc05a6b796: HTTPStatusError: Client error '404 Not Found' for url 'http://172.18.0.15:8000/objects/originals/4f26395d-3b94-4c73-923c-5b6bad47e501.png'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404", "trace_id": "d0f074d4b8bd644eabb72ae258341485", "span_id": "7af72bf33b61e3d5"}
+{"time": "2026-12-07T21:54:33.241+00:00", "level": "WARNING", "service": "processing-service", "instance": "64d76d5e92d4", "logger": "svitlyna_common.events", "message": "processing.image-events: attempt 1/3 failed for 6491f4af-7ad8-405c-b367-9a3c9bbe4c1f: HTTPStatusError: Client error '404 Not Found' for url 'http://172.18.0.15:8000/objects/originals/ce496070-fe62-4fab-9bce-2c9fb9e52f14.png'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404", "trace_id": "1051a2e6ade4edb867eee05a7f403601", "span_id": "3216dc78471dba2b"}
+{"time": "2026-12-07T21:54:34.250+00:00", "level": "WARNING", "service": "processing-service", "instance": "64d76d5e92d4", "logger": "svitlyna_common.events", "message": "processing.image-events: attempt 2/3 failed for 6491f4af-7ad8-405c-b367-9a3c9bbe4c1f: HTTPStatusError: Client error '404 Not Found' for url 'http://172.18.0.15:8000/objects/originals/ce496070-fe62-4fab-9bce-2c9fb9e52f14.png'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404", "trace_id": "1051a2e6ade4edb867eee05a7f403601", "span_id": "f95e5bc97562ba08"}
+$ docker compose logs --no-log-prefix gallery-service | grep -c "timeout: no image.processed"
+720
+
+# after the fix in processing-service (404 of the original = event skipped) and
+# docker compose up -d --build --wait processing-service (about one minute before the queries below):
+Prometheus http://localhost:9090, 2026-12-07T23:56:11+0200
+  queue:rabbitmq_messages:sum{queue="processing.image-events"}
+    {"__name__": "queue:rabbitmq_messages:sum", "queue": "processing.image-events"} 0
+  sum by (state) (svitlyna_sagas_finished_total)
+    {"state": "COMPLETED"} 873
+    {"state": "COMPENSATED"} 1008
+  max(svitlyna_sagas_open)
+    {} 0
+$ docker compose logs --no-log-prefix processing-service | grep -c "is gone"
+891
+{"time": "2026-12-07T21:55:46.395+00:00", "level": "WARNING", "service": "processing-service", "instance": "0f432a7f2adc", "logger": "processing-service", "message": "original of b1a84801-befe-4848-aa14-5d5583bc857d is gone, image.uploaded 77607353-5192-4984-918d-05334cec6ef6 skipped", "trace_id": "f3071f0e6f58505264bf7e3038273f1c", "span_id": "f08199599504d712"}

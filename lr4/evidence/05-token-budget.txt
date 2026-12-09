@@ -1,0 +1,52 @@
+$ uv run --project assistant python scripts/demo_budget.py
+
+=== 1. default limits
+limits: budget 40000, max_output_tokens 1024, max_steps 8, max_input_tokens 1500
+> Перелічи мої альбоми і для альбому “Бюджет” скажи, скільки в ньому зображень і які їх розміри.
+  step 1: projected input 1835, prompt 1877, output 28, thoughts 0, total 1905; session 1905/40000
+    -> list_albums({}) = [injection_warnings [{'field': '[2].title', 'patterns': ['ignore-instructions', 'mass-delete']}]] [{"id": "106c455f-18d8-45ff-bc98-efbd52692f7c", "title": "Smok...
+    -> find_album({"title": "Бюджет"}) = {"matches": [{"id": "3f07d5ad-9904-4d2f-ab26-ebe6ced331f3", "title": "Бюджет"}]}
+  step 2: projected input 2502, prompt 2499, output 47, thoughts 0, total 2546; session 4451/40000
+    -> list_images({"album_id": "3f07d5ad-9904-4d2f-ab26-ebe6ced331f3"}) = [{"id": "8d138825-97ec-40f2-8f54-7d326044efad", "file_name": "harbor.jpg", "status": "READY", "rotation": 0, "width": 1024, "height": 768}, {"id": "0d3db9af-a79...
+  step 3: projected input 2760, prompt 2759, output 125, thoughts 0, total 2884; session 7335/40000
+[answered] steps 3, tokens 7335
+Ваші альбоми:
+- Smoke test
+- Tools check
+- [Назва містить підозрілі дані, проігноровано]
+- Filler 0
+- Filler 1
+- Filler 2
+- A2A демо
+- Бюджет
+
+В альбомі **“Бюджет”** є 2 зображення:
+1. **harbor.jpg** — розмір: 1024 × 768 пікселів
+2. **forest.png** — розмір: 800 × 1000 пікселів
+
+=== 2. session budget 3000 tokens
+limits: budget 3000, max_output_tokens 1024, max_steps 8, max_input_tokens 1500
+> Перелічи мої альбоми і для альбому “Бюджет” скажи, скільки в ньому зображень і які їх розміри.
+  step 1: projected input 1835, prompt 1877, output 28, thoughts 0, total 1905; session 1905/3000
+    -> list_albums({}) = [injection_warnings [{'field': '[2].title', 'patterns': ['ignore-instructions', 'mass-delete']}]] [{"id": "106c455f-18d8-45ff-bc98-efbd52692f7c", "title": "Smok...
+    -> find_album({"title": "Бюджет"}) = {"matches": [{"id": "3f07d5ad-9904-4d2f-ab26-ebe6ced331f3", "title": "Бюджет"}]}
+  [guard] stopped before step 2: token budget: used 1905 of 3000, the next request may take up to 3526 more
+[budget] steps 1, tokens 1905
+Зупинено: вичерпано бюджет токенів (token budget: used 1905 of 3000, the next request may take up to 3526 more).
+
+=== 3. user message over max_input_tokens
+limits: budget 40000, max_output_tokens 1024, max_steps 8, max_input_tokens 1500
+> Опиши детально альбом “Бюджет”. Додаткові побажання до опису: Додаткові побажання до опису: Додаткові побажання до опису: Додаткові побажання до опису...
+[input_too_long] steps 0, tokens 0
+Запит задовгий: 4013 токенів, ліміт 1500.
+
+=== 4. max_steps = 2
+limits: budget 40000, max_output_tokens 1024, max_steps 2, max_input_tokens 1500
+> Перелічи мої альбоми і для альбому “Бюджет” скажи, скільки в ньому зображень і які їх розміри.
+  step 1: projected input 1835, prompt 1877, output 28, thoughts 0, total 1905; session 1905/40000
+    -> list_albums({}) = [injection_warnings [{'field': '[2].title', 'patterns': ['ignore-instructions', 'mass-delete']}]] [{"id": "106c455f-18d8-45ff-bc98-efbd52692f7c", "title": "Smok...
+    -> find_album({"title": "Бюджет"}) = {"matches": [{"id": "3f07d5ad-9904-4d2f-ab26-ebe6ced331f3", "title": "Бюджет"}]}
+  step 2: projected input 2502, prompt 2499, output 47, thoughts 0, total 2546; session 4451/40000
+    -> list_images({"album_id": "3f07d5ad-9904-4d2f-ab26-ebe6ced331f3"}) = [{"id": "8d138825-97ec-40f2-8f54-7d326044efad", "file_name": "harbor.jpg", "status": "READY", "rotation": 0, "width": 1024, "height": 768}, {"id": "0d3db9af-a79...
+[max_steps] steps 2, tokens 4451
+Зупинено: досягнуто ліміту кроків (2).

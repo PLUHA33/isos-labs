@@ -1,0 +1,27 @@
+$ docker compose ps -q | wc -l
+21
+$ docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}'
+NAME                             MEM USAGE / LIMIT     CPU %
+svitlyna-docker-events-1         8.5MiB / 31.25GiB     0.00%
+svitlyna-storage-service-1       81.3MiB / 31.25GiB    0.13%
+svitlyna-traefik-1               29.99MiB / 31.25GiB   0.21%
+svitlyna-gallery-service-1       83MiB / 31.25GiB      0.51%
+svitlyna-processing-service-1    78.97MiB / 31.25GiB   0.25%
+svitlyna-sharing-service-1       80.32MiB / 31.25GiB   0.10%
+svitlyna-keycloak-1              925.2MiB / 31.25GiB   0.07%
+svitlyna-n8n-1                   470.1MiB / 31.25GiB   0.24%
+svitlyna-grafana-1               291MiB / 31.25GiB     1.19%
+svitlyna-alloy-1                 70.38MiB / 31.25GiB   0.23%
+svitlyna-minio-1                 74.91MiB / 31.25GiB   0.00%
+svitlyna-web-1                   20.61MiB / 31.25GiB   0.00%
+svitlyna-rabbitmq-1              113.7MiB / 31.25GiB   394.45%
+svitlyna-postgres-1              79.56MiB / 31.25GiB   0.08%
+svitlyna-docker-events-proxy-1   33.69MiB / 31.25GiB   0.00%
+svitlyna-consul-1                36.66MiB / 31.25GiB   5.66%
+svitlyna-alertmanager-1          20.49MiB / 31.25GiB   0.06%
+svitlyna-prometheus-1            77.91MiB / 31.25GiB   0.68%
+svitlyna-loki-1                  80.58MiB / 31.25GiB   0.52%
+svitlyna-tempo-1                 57.98MiB / 31.25GiB   0.38%
+svitlyna-gitea-1                 182.8MiB / 31.25GiB   0.12%
+$ docker stats --no-stream --format '{{.MemUsage}}' | python -c "import sys; u = {'KiB': 1/1024, 'MiB': 1, 'GiB': 1024}; vals = [float(l.split('/')[0].strip()[:-3]) * u[l.split('/')[0].strip()[-3:]] for l in sys.stdin if l.strip()]; print(f'{len(vals)} containers, {sum(vals):.0f} MiB in total')"
+21 containers, 2908 MiB in total

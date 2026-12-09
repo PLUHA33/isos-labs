@@ -1,0 +1,1 @@
+"""gallery-service application package."""

@@ -1,0 +1,56 @@
+$ sleep 200; python scripts/obs_smoke.py
+2026-12-08T21:45:47.400Z  Prometheus: 10 targets, all up: observability 4, rabbitmq 1, services 4, traefik 1
+2026-12-08T21:45:47.560Z  GET /api/gallery/albums -> 200, X-Trace-Id c3a7288566ed3a598b1f546015da7e4b
+2026-12-08T21:45:47.587Z  metric traefik_entrypoint_requests_total{entrypoint="web"}: 9 series
+2026-12-08T21:45:47.616Z  metric svitlyna_http_request_duration_seconds_count{service="gallery-service"}: 13 series
+2026-12-08T21:45:47.643Z  metric process_resident_memory_bytes{job="services"}: 4 series
+2026-12-08T21:45:47.672Z  metric svitlyna_outbox_lag_seconds{service="gallery-service"}: 1 series
+2026-12-08T21:45:47.700Z  metric svitlyna_sagas_open{service="gallery-service"}: 1 series
+2026-12-08T21:45:47.730Z  metric rabbitmq_queue_messages_ready{queue="processing.image-events"}: 1 series
+2026-12-08T21:45:47.757Z  metric gateway:traefik_latency_seconds:p99: 1 series
+2026-12-08T21:45:47.785Z  metric service:svitlyna_http_requests:rate1m: 3 series
+2026-12-08T21:45:47.812Z  metric service:svitlyna_instances:up: 4 series
+2026-12-08T21:45:47.816Z  GET /api/gallery/metrics through the gateway -> 404 (metrics are not published)
+2026-12-08T21:45:47.820Z  GET /api/sharing/metrics through the gateway -> 404 (metrics are not published)
+2026-12-08T21:45:49.893Z  Loki: 2 lines with trace_id c3a7288566ed3a598b1f546015da7e4b from gallery-service, traefik
+2026-12-08T21:45:51.959Z  Tempo: trace c3a7288566ed3a598b1f546015da7e4b: 9 spans, services gallery-service, traefik
+2026-12-08T21:45:51.992Z  Loki: 7 container start events from docker-events, e.g. start svitlyna-alloy-1
+2026-12-08T21:45:52.051Z  validator of the model answers (node scripts/check_validator.mjs, no request to Gemini): validator: all 11 cases as expected
+2026-12-08T21:45:52.077Z  rules: 26 recording, 8 alerting (GatewayErrorRate, GatewayHighLatency, ServiceHighLatency, InstanceDown, ServiceDown, InfrastructureDown, OutboxLag, DeadLettersWaiting)
+2026-12-08T21:45:52.134Z  Alertmanager 0.35.1: cluster ready, receivers ['n8n'] (webhook URL is masked by the API)
+2026-12-08T21:45:52.160Z  POST http://localhost:9093/api/v2/alerts: ObsSmoke312fd1 firing
+2026-12-08T21:46:02.497Z  Gitea: issue #2 'ObsSmoke312fd1: gallery-service' opened at 2026-12-08T21:46:02Z, labels ['alertmanager', 'warning']
+2026-12-08T21:46:02.497Z  facts of the issue: 0 deviation, 14 normal; no deviation besides the alert E1: every other fact is within the normal range of the thresholds
+2026-12-08T21:46:02.561Z  repeated firing notification of the same alert sent to the n8n webhook
+2026-12-08T21:46:02.675Z  deduplication: still 1 issue for fingerprint 7e0bcced56500e5d, #2 got a comment
+2026-12-08T21:46:02.719Z  POST http://localhost:9093/api/v2/alerts: ObsSmoke312fd1 with endsAt now (resolved)
+2026-12-08T21:46:33.654Z  Gitea: issue #2 closed at 2026-12-08T21:46:32Z, 2 comments, labels ['alertmanager', 'resolved', 'warning']
+OBS SMOKE OK in 46.3s
+$ sleep 200; python scripts/obs_smoke.py
+2026-12-08T22:03:12.083Z  Prometheus: 10 targets, all up: observability 4, rabbitmq 1, services 4, traefik 1
+2026-12-08T22:03:12.231Z  GET /api/gallery/albums -> 200, X-Trace-Id 9ff33124a9619191a343ad6cbf042755
+2026-12-08T22:03:12.258Z  metric traefik_entrypoint_requests_total{entrypoint="web"}: 18 series
+2026-12-08T22:03:12.285Z  metric svitlyna_http_request_duration_seconds_count{service="gallery-service"}: 11 series
+2026-12-08T22:03:12.312Z  metric process_resident_memory_bytes{job="services"}: 4 series
+2026-12-08T22:03:12.339Z  metric svitlyna_outbox_lag_seconds{service="gallery-service"}: 1 series
+2026-12-08T22:03:12.367Z  metric svitlyna_sagas_open{service="gallery-service"}: 1 series
+2026-12-08T22:03:12.399Z  metric rabbitmq_queue_messages_ready{queue="processing.image-events"}: 1 series
+2026-12-08T22:03:12.427Z  metric gateway:traefik_latency_seconds:p99: 1 series
+2026-12-08T22:03:12.455Z  metric service:svitlyna_http_requests:rate1m: 3 series
+2026-12-08T22:03:12.484Z  metric service:svitlyna_instances:up: 4 series
+2026-12-08T22:03:12.489Z  GET /api/gallery/metrics through the gateway -> 404 (metrics are not published)
+2026-12-08T22:03:12.492Z  GET /api/sharing/metrics through the gateway -> 404 (metrics are not published)
+2026-12-08T22:03:14.693Z  Loki: 2 lines with trace_id 9ff33124a9619191a343ad6cbf042755 from gallery-service, traefik
+2026-12-08T22:03:16.762Z  Tempo: trace 9ff33124a9619191a343ad6cbf042755: 9 spans, services gallery-service, traefik
+2026-12-08T22:03:16.804Z  Loki: 15 container start events from docker-events, e.g. start svitlyna-gallery-service-1
+2026-12-08T22:03:16.863Z  validator of the model answers (node scripts/check_validator.mjs, no request to Gemini): validator: all 11 cases as expected
+2026-12-08T22:03:16.891Z  rules: 26 recording, 8 alerting (GatewayErrorRate, GatewayHighLatency, ServiceHighLatency, InstanceDown, ServiceDown, InfrastructureDown, OutboxLag, DeadLettersWaiting)
+2026-12-08T22:03:16.952Z  Alertmanager 0.35.1: cluster ready, receivers ['n8n'] (webhook URL is masked by the API)
+2026-12-08T22:03:16.980Z  POST http://localhost:9093/api/v2/alerts: ObsSmoke73b90a firing
+2026-12-08T22:03:29.302Z  Gitea: issue #7 'ObsSmoke73b90a: gallery-service' opened at 2026-12-08T22:03:28Z, labels ['alertmanager', 'warning']
+2026-12-08T22:03:29.302Z  facts of the issue: 0 deviation, 14 normal; no deviation besides the alert E1: every other fact is within the normal range of the thresholds
+2026-12-08T22:03:29.348Z  repeated firing notification of the same alert sent to the n8n webhook
+2026-12-08T22:03:31.518Z  deduplication: still 1 issue for fingerprint 02385437e92ebeec, #7 got a comment
+2026-12-08T22:03:31.544Z  POST http://localhost:9093/api/v2/alerts: ObsSmoke73b90a with endsAt now (resolved)
+2026-12-08T22:03:58.163Z  Gitea: issue #7 closed at 2026-12-08T22:03:57Z, 2 comments, labels ['alertmanager', 'resolved', 'warning']
+OBS SMOKE OK in 46.1s

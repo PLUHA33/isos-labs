@@ -1,0 +1,19 @@
+$ python scripts/github_redirect_check.py
+login page: 200, identity provider buttons: ['github']
+GitHub button -> /realms/svitlyna/broker/github/login?client_id=...&tab_id=...&client_data=...&session_code=...
+
+GET <button link> -> 303, Location: https://github.com/login/oauth/authorize
+  client_id = <not shown>
+  redirect_uri = http://localhost:8180/realms/svitlyna/broker/github/endpoint
+  response_type = code
+  scope = user:email
+  state = s3lPDrVxCLnD...
+
+[OK] redirect goes to https://github.com/login/oauth/authorize
+[OK] client_id equals GITHUB_CLIENT_ID of lr5/.env
+[OK] redirect_uri is http://localhost:8180/realms/svitlyna/broker/github/endpoint
+[OK] scope is user:email
+[OK] state is present
+[OK] response_type is code
+
+The redirect to github.com was not followed.

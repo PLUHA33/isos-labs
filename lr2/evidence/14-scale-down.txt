@@ -1,0 +1,58 @@
+--- before: gallery-service in Consul
+   gallery-service-4520ef8a24b3 172.18.0.10:8000 passing
+   gallery-service-60309268b264 172.18.0.13:8000 passing
+   gallery-service-8590151d7585 172.18.0.17:8000 passing
+$ docker compose up -d --scale sharing-service=2 --scale gallery-service=1 --scale storage-service=2 --scale processing-service=3
+ Container svitlyna-web-1 Running 
+ Container svitlyna-rabbitmq-1 Running 
+ Container svitlyna-postgres-1 Running 
+ Container svitlyna-consul-1 Running 
+ Container svitlyna-minio-1 Running 
+ Container svitlyna-traefik-1 Running 
+ Container svitlyna-sharing-service-1 Running 
+ Container svitlyna-sharing-service-2 Running 
+ Container svitlyna-processing-service-1 Running 
+ Container svitlyna-storage-service-1 Running 
+ Container svitlyna-gallery-service-1 Running 
+ Container svitlyna-processing-service-2 Running 
+ Container svitlyna-processing-service-3 Running 
+ Container svitlyna-storage-service-2 Running 
+ Container svitlyna-gallery-service-3 Stopping 
+ Container svitlyna-gallery-service-2 Stopping 
+ Container svitlyna-gallery-service-3 Stopped 
+ Container svitlyna-gallery-service-3 Removing 
+ Container svitlyna-gallery-service-3 Removed 
+ Container svitlyna-gallery-service-2 Stopped 
+ Container svitlyna-gallery-service-2 Removing 
+ Container svitlyna-gallery-service-2 Removed 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-postgres-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-consul-1 Waiting 
+ Container svitlyna-rabbitmq-1 Waiting 
+ Container svitlyna-minio-1 Waiting 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-rabbitmq-1 Healthy 
+ Container svitlyna-postgres-1 Healthy 
+ Container svitlyna-minio-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+ Container svitlyna-consul-1 Healthy 
+$ docker compose logs consul | grep -E 'Deregistered service: service=gallery|url=/v1/agent/service/deregister/gallery'
+consul-1  | 2026-11-30T20:23:38.821Z [INFO]  agent: Deregistered service: service=gallery-service-60309268b264
+consul-1  | 2026-11-30T20:23:38.821Z [DEBUG] agent.http: Request finished: method=PUT url=/v1/agent/service/deregister/gallery-service-60309268b264 from=172.18.0.13:46170 latency="625.224µs"
+consul-1  | 2026-11-30T20:23:38.863Z [INFO]  agent: Deregistered service: service=gallery-service-8590151d7585
+consul-1  | 2026-11-30T20:23:38.863Z [DEBUG] agent.http: Request finished: method=PUT url=/v1/agent/service/deregister/gallery-service-8590151d7585 from=172.18.0.17:59636 latency="742.428µs"
+--- after: gallery-service in Consul
+   gallery-service-4520ef8a24b3 172.18.0.10:8000 passing
